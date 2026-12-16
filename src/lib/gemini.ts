@@ -53,11 +53,18 @@ const LANGUAGE_LABELS: Record<SupportedLanguage, string> = {
   gu: 'simple, everyday Gujarati (Gujarati script)',
 };
 
+export interface PatientContextInput {
+  dietPreference?: string;
+  age?: string;
+  healthFocus?: string;
+}
+
 export async function analyzeMedicalReportWithGemini(params: {
   fileBuffer: Buffer;
   mimeType: string;
   fileName: string;
   language: SupportedLanguage;
+  patientContext?: PatientContextInput;
 }): Promise<ReportAnalysisResult> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -97,6 +104,7 @@ export async function analyzeMedicalReportWithGemini(params: {
       task: 'Read the attached medical laboratory report and return a structured patient-friendly summary, main highlights, meal-by-meal diet chart, and detailed follow-up plan.',
       fileName: params.fileName,
       targetLanguage: params.language,
+      patientContext: params.patientContext || undefined,
       requiredSchema: {
         reportType: 'string (e.g. CBC, Lipid Profile, Thyroid, Comprehensive Panel)',
         reportSummary: 'string (2-3 clear paragraphs separated by newlines)',
@@ -215,4 +223,90 @@ export async function analyzeMedicalReportWithGemini(params: {
       'Educational information only. Not a medical diagnosis or prescription. Please consult your doctor before making medication changes.',
     modelUsed,
   };
+}
+
+export async function askFollowUpAboutReportWithGemini(params: {
+  question: string;
+  analysis: ReportAnalysisResult;
+}): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured.');
+  }
+
+  const configuredModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  const modelsToTry = Array.from(
+    new Set([
+      configuredModel,
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-3.5-flash',
+    ]),
+  );
+
+  const targetLanguage =
+    LANGUAGE_LABELS[params.analysis.language] || LANGUAGE_LABELS.en;
+
+  const systemPrompt = [
+    'You are CareReport AI, a caring medical report education assistant.',
+    `Answer the patient's question in ${targetLanguage}.`,
+    'Base your answer strictly on the provided report analysis. Keep it concise (2-4 short sentences), practical, and never diagnose or prescribe medications.',
+  ].join('\n');
+
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          {
+            text: JSON.stringify({
+              reportType: params.analysis.reportType,
+              summary: params.analysis.reportSummary,
+              highlights: params.analysis.mainHighlights,
+              findings: params.analysis.findings,
+              dietChart: params.analysis.dietChart,
+              question: params.question,
+            }),
+          },
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.3,
+    },
+  });
+
+  let resp!: Response;
+  let data: {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    error?: { message?: string };
+  } = {};
+
+  for (const candidateModel of modelsToTry) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidateModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    });
+    data = await resp.json();
+    if (resp.ok) break;
+    if (resp.status !== 503 && resp.status !== 429 && resp.status !== 404) {
+      break;
+    }
+  }
+
+  if (!resp.ok) {
+    throw new Error(
+      `Gemini API error (${resp.status}): ${data?.error?.message || 'Request failed'}`,
+    );
+  }
+
+  const answer = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+  if (!answer) {
+    throw new Error('AI returned an empty answer.');
+  }
+  return answer;
 }

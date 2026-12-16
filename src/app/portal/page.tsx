@@ -8,7 +8,6 @@ import {
   ChevronRight,
   ClipboardEdit,
   FileText,
-  FileUp,
   HeartPulse,
   LogOut,
   Plus,
@@ -20,6 +19,9 @@ import {
   X,
 } from 'lucide-react';
 import { AnalysisView } from '@/components/AnalysisView';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import {
   PatientRecord,
   StaffAccount,
@@ -201,8 +203,8 @@ export default function DoctorHospitalPortalPage() {
 
   if (authChecking) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F6F8FA] text-sm font-medium text-[#64748B]">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F766E] text-white">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#09090B] text-sm font-medium text-zinc-400">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500 text-zinc-950">
           <HeartPulse className="h-5 w-5 animate-pulse" />
         </div>
         <span>Loading Doctor &amp; Hospital Portal...</span>
@@ -211,38 +213,33 @@ export default function DoctorHospitalPortalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FA] text-[#0F172A]">
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-md print:hidden">
+    <div className="min-h-screen bg-[#09090B] text-zinc-100">
+      <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-[#09090B]/90 backdrop-blur-md print:hidden">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F766E] text-white shadow-xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-zinc-950">
               <HeartPulse className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm font-bold tracking-tight text-[#0F172A]">
+              <p className="text-sm font-extrabold tracking-tight text-white">
                 {staff?.organizationName || 'CareReport AI'}
               </p>
-              <p className="text-[11px] font-medium text-[#64748B]">
-                {staff?.doctorName} • Patient Report Workspace
+              <p className="text-[11px] font-medium text-zinc-400">
+                {staff?.doctorName} • Patient Workspace
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/"
-              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-slate-50"
-            >
-              Walk-in Analyzer
+            <Link href="/">
+              <Button variant="secondary" size="sm">
+                Walk-in Analyzer
+              </Button>
             </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/80 px-3.5 py-2 text-xs font-semibold text-[#B91C1C] transition-colors hover:bg-red-100"
-            >
+            <Button variant="danger" size="sm" onClick={handleLogout}>
               <LogOut className="h-3.5 w-3.5" />
               Sign Out
-            </button>
+            </Button>
           </div>
         </div>
       </header>
@@ -250,19 +247,19 @@ export default function DoctorHospitalPortalPage() {
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12">
         {/* Left Sidebar: Patient Directory */}
         <aside className="space-y-4 lg:col-span-4 print:hidden">
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+          <Card className="p-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                <Users className="h-4 w-4 text-[#0F766E]" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                <Users className="h-4 w-4 text-emerald-400" />
                 Patients
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#475569]">
+                <Badge tone="neutral" className="font-mono">
                   {patients.length}
-                </span>
+                </Badge>
               </h2>
-              <button
-                type="button"
+              <Button
+                variant="accent"
+                size="sm"
                 onClick={() => setShowAddPatient((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#0F766E] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#0D5E57]"
               >
                 {showAddPatient ? (
                   <>
@@ -275,15 +272,15 @@ export default function DoctorHospitalPortalPage() {
                     Add Patient
                   </>
                 )}
-              </button>
+              </Button>
             </div>
 
             {showAddPatient && (
               <form
                 onSubmit={handleCreatePatient}
-                className="mt-3.5 space-y-2.5 rounded-xl border border-teal-200 bg-teal-50/50 p-3.5"
+                className="mt-3.5 space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-950 p-3.5"
               >
-                <p className="text-xs font-bold text-[#0F766E]">
+                <p className="text-xs font-bold text-emerald-400">
                   New Patient Record
                 </p>
                 <input
@@ -291,7 +288,7 @@ export default function DoctorHospitalPortalPage() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Patient Full Name *"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#0F766E]"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-emerald-500"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -301,12 +298,12 @@ export default function DoctorHospitalPortalPage() {
                     value={newAge}
                     onChange={(e) => setNewAge(e.target.value)}
                     placeholder="Age"
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#0F766E]"
+                    className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-emerald-500"
                   />
                   <select
                     value={newGender}
                     onChange={(e) => setNewGender(e.target.value)}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#0F766E]"
+                    className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white outline-none focus:border-emerald-500"
                   >
                     <option value="">Gender</option>
                     <option value="Male">Male</option>
@@ -318,19 +315,16 @@ export default function DoctorHospitalPortalPage() {
                   value={newPhone}
                   onChange={(e) => setNewPhone(e.target.value)}
                   placeholder="Phone Number"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#0F766E]"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-emerald-500"
                 />
-                <button
-                  type="submit"
-                  className="w-full rounded-lg bg-[#0F766E] py-2 text-xs font-bold text-white transition-colors hover:bg-[#0D5E57]"
-                >
+                <Button type="submit" variant="primary" size="sm" className="w-full">
                   Save Patient
-                </button>
+                </Button>
               </form>
             )}
 
             <div className="relative mt-3.5">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
               <input
                 value={search}
                 onChange={(e) => {
@@ -338,7 +332,7 @@ export default function DoctorHospitalPortalPage() {
                   loadPatients(e.target.value);
                 }}
                 placeholder="Search by name or phone..."
-                className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 pr-8 pl-8 text-xs outline-none transition-colors focus:border-[#0F766E] focus:bg-white"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2 pr-8 pl-8 text-xs text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-emerald-500"
               />
               {search && (
                 <button
@@ -348,7 +342,7 @@ export default function DoctorHospitalPortalPage() {
                     loadPatients('');
                   }}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-zinc-500 hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -358,7 +352,7 @@ export default function DoctorHospitalPortalPage() {
             <div className="mt-3 max-h-[500px] space-y-1.5 overflow-y-auto pr-0.5">
               {patients.length === 0 ? (
                 <div className="py-8 text-center">
-                  <p className="text-xs font-medium text-[#64748B]">
+                  <p className="text-xs font-medium text-zinc-500">
                     {search
                       ? 'No matching patients found.'
                       : 'No patients yet. Add your first patient to begin.'}
@@ -372,27 +366,27 @@ export default function DoctorHospitalPortalPage() {
                       key={p.id}
                       type="button"
                       onClick={() => handleSelectPatient(p)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-all ${
+                      className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors ${
                         active
-                          ? 'border-[#0F766E] bg-teal-50/70 ring-1 ring-[#0F766E]'
-                          : 'border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50/80'
+                          ? 'border-emerald-500/50 bg-emerald-500/10'
+                          : 'border-zinc-800/80 bg-zinc-950/60 hover:border-zinc-700 hover:bg-zinc-900'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
                             active
-                              ? 'bg-[#0F766E] text-white'
-                              : 'bg-slate-100 text-[#475569]'
+                              ? 'bg-emerald-500 text-zinc-950'
+                              : 'bg-zinc-800 text-zinc-300'
                           }`}
                         >
                           {getInitials(p.fullName)}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[#0F172A]">
+                          <p className="truncate text-sm font-bold text-white">
                             {p.fullName}
                           </p>
-                          <p className="truncate text-[11px] text-[#64748B]">
+                          <p className="truncate text-[11px] text-zinc-400">
                             {[p.age ? `${p.age} yrs` : null, p.gender, p.phone]
                               .filter(Boolean)
                               .join(' • ') || 'Patient Record'}
@@ -401,7 +395,7 @@ export default function DoctorHospitalPortalPage() {
                       </div>
                       <ChevronRight
                         className={`h-4 w-4 shrink-0 ${
-                          active ? 'text-[#0F766E]' : 'text-slate-300'
+                          active ? 'text-emerald-400' : 'text-zinc-600'
                         }`}
                       />
                     </button>
@@ -409,46 +403,47 @@ export default function DoctorHospitalPortalPage() {
                 })
               )}
             </div>
-          </div>
+          </Card>
         </aside>
 
         {/* Right Workspace */}
         <section className="space-y-6 lg:col-span-8">
           {!selectedPatient ? (
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-12 text-center shadow-xs">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-[#0F766E]">
+            <Card className="p-12 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-950 text-emerald-400">
                 <Users className="h-7 w-7" />
               </div>
-              <h2 className="mt-4 text-lg font-extrabold text-[#0F172A]">
+              <h2 className="mt-4 text-lg font-extrabold text-white">
                 Select or Add a Patient
               </h2>
-              <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-[#64748B]">
+              <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-zinc-400">
                 Choose a patient from the directory on the left to upload lab
                 reports, generate multi-language AI summaries, diet charts, and
                 save clinical notes.
               </p>
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="md"
                 onClick={() => setShowAddPatient(true)}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0D5E57]"
+                className="mt-5"
               >
                 <UserPlus className="h-4 w-4" />
                 Add New Patient
-              </button>
-            </div>
+              </Button>
+            </Card>
           ) : (
             <>
               {/* Selected Patient Banner */}
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs print:hidden">
+              <Card className="flex flex-wrap items-center justify-between gap-4 p-5 print:hidden">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0F766E] text-sm font-extrabold text-white">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500 text-sm font-extrabold text-zinc-950">
                     {getInitials(selectedPatient.fullName)}
                   </div>
                   <div>
-                    <h2 className="text-lg font-extrabold text-[#0F172A]">
+                    <h2 className="text-lg font-extrabold text-white">
                       {selectedPatient.fullName}
                     </h2>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-zinc-400">
                       {[
                         selectedPatient.age
                           ? `${selectedPatient.age} yrs`
@@ -461,25 +456,25 @@ export default function DoctorHospitalPortalPage() {
                     </p>
                   </div>
                 </div>
-                <span className="rounded-xl bg-slate-100 px-3 py-1.5 font-mono text-xs font-semibold text-[#475569]">
+                <Badge tone="neutral" className="font-mono">
                   {reports.length}{' '}
                   {reports.length === 1 ? 'Report' : 'Reports'}
-                </span>
-              </div>
+                </Badge>
+              </Card>
 
               {/* Upload Report for Selected Patient */}
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs print:hidden">
+              <Card className="p-5 print:hidden">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-bold text-[#0F172A]">
+                    <h3 className="text-sm font-bold text-white">
                       Upload &amp; Analyze New Report
                     </h3>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-zinc-400">
                       Generates summary, highlights, diet chart, and follow-up
                       plan in the patient&apos;s preferred language.
                     </p>
                   </div>
-                  <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
+                  <div className="flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
                     {(
                       [
                         { code: 'en', label: 'EN' },
@@ -491,10 +486,10 @@ export default function DoctorHospitalPortalPage() {
                         key={item.code}
                         type="button"
                         onClick={() => setLanguage(item.code)}
-                        className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+                        className={`rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
                           language === item.code
-                            ? 'bg-white text-[#0F766E] shadow-2xs'
-                            : 'text-[#64748B] hover:text-[#0F172A]'
+                            ? 'bg-zinc-800 text-white'
+                            : 'text-zinc-400 hover:text-white'
                         }`}
                       >
                         {item.label}
@@ -527,16 +522,16 @@ export default function DoctorHospitalPortalPage() {
                       setError(null);
                     }
                   }}
-                  className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-dashed p-4 transition-all ${
+                  className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed p-4 transition-colors ${
                     dragging
-                      ? 'border-[#0F766E] bg-teal-50/70'
+                      ? 'border-emerald-400 bg-emerald-500/10'
                       : file
-                        ? 'border-emerald-300 bg-emerald-50/40'
-                        : 'border-slate-200 bg-[#F8FAFC] hover:border-teal-400'
+                        ? 'border-emerald-500/50 bg-emerald-500/5'
+                        : 'border-zinc-700 bg-zinc-950 hover:border-zinc-500'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100/80 text-[#0F766E]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-emerald-400">
                       {file ? (
                         <FileText className="h-5 w-5" />
                       ) : (
@@ -544,12 +539,12 @@ export default function DoctorHospitalPortalPage() {
                       )}
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-[#0F172A]">
+                      <p className="text-xs font-bold text-white">
                         {file
                           ? file.name
                           : 'Drag & drop PDF/JPG/PNG or click to browse'}
                       </p>
-                      <p className="text-[11px] text-[#64748B]">
+                      <p className="text-[11px] text-zinc-400">
                         {file
                           ? `${(file.size / 1024 / 1024).toFixed(2)} MB`
                           : 'Max 15 MB'}
@@ -559,8 +554,10 @@ export default function DoctorHospitalPortalPage() {
 
                   <div className="flex items-center gap-2">
                     {file && !analyzing && (
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           setFile(null);
@@ -568,24 +565,24 @@ export default function DoctorHospitalPortalPage() {
                             fileInputRef.current.value = '';
                           }
                         }}
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#64748B] hover:text-[#DC2626]"
                       >
                         Clear
-                      </button>
+                      </Button>
                     )}
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="sm"
                       disabled={!file || analyzing}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleUploadForPatient();
                       }}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#0284C7] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {analyzing ? (
                         <>
                           <Sparkles className="h-3.5 w-3.5 animate-spin" />
-                          AI Analyzing...
+                          Analyzing...
                         </>
                       ) : (
                         <>
@@ -593,7 +590,7 @@ export default function DoctorHospitalPortalPage() {
                           Analyze with AI
                         </>
                       )}
-                    </button>
+                    </Button>
                   </div>
 
                   <input
@@ -609,11 +606,11 @@ export default function DoctorHospitalPortalPage() {
                 </div>
 
                 {error && (
-                  <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-[#B91C1C]">
+                  <p className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-300">
                     {error}
                   </p>
                 )}
-              </div>
+              </Card>
 
               {/* Patient Report History */}
               {reports.length > 0 && (
@@ -629,13 +626,13 @@ export default function DoctorHospitalPortalPage() {
                           setDoctorNotes(rep.doctorNotes || '');
                           setNotesSaved(false);
                         }}
-                        className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
+                        className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                           active
-                            ? 'border-[#0F766E] bg-teal-50/80 text-[#0F766E] ring-1 ring-[#0F766E]'
-                            : 'border-slate-200 bg-white text-[#475569] hover:bg-slate-50'
+                            ? 'border-emerald-500/50 bg-emerald-500/10 text-white'
+                            : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700'
                         }`}
                       >
-                        <FileText className="h-3.5 w-3.5" />
+                        <FileText className="h-3.5 w-3.5 text-emerald-400" />
                         <span>{rep.fileName}</span>
                         <span className="font-mono text-[11px] opacity-75">
                           {new Date(rep.createdAt).toLocaleDateString()}
@@ -649,20 +646,20 @@ export default function DoctorHospitalPortalPage() {
               {selectedReport ? (
                 <>
                   {/* Doctor Clinical Notes */}
-                  <div className="print-avoid-break rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs print:rounded-xl print:border-slate-300 print:p-4 print:shadow-none">
+                  <Card className="print-avoid-break p-5 print:rounded-xl print:border-slate-300 print:bg-white print:p-4">
                     <div className="flex items-center justify-between gap-2">
                       <label
                         htmlFor="doctor-notes"
-                        className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#475569]"
+                        className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-300 print:text-[#475569]"
                       >
-                        <ClipboardEdit className="h-3.5 w-3.5 text-[#0F766E]" />
+                        <ClipboardEdit className="h-3.5 w-3.5 text-emerald-400 print:text-[#0F766E]" />
                         Doctor / Hospital Clinical Notes
                       </label>
                       {notesSaved && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#059669]">
+                        <Badge tone="emerald" className="print:hidden">
                           <Check className="h-3 w-3" />
                           Saved
-                        </span>
+                        </Badge>
                       )}
                     </div>
                     <textarea
@@ -671,17 +668,19 @@ export default function DoctorHospitalPortalPage() {
                       value={doctorNotes}
                       onChange={(e) => setDoctorNotes(e.target.value)}
                       placeholder="Add clinical remarks, prescribed medicines, or next visit date..."
-                      className="mt-2.5 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#0F766E] focus:bg-white focus:ring-2 focus:ring-teal-500/15"
+                      className="mt-2.5 w-full rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-emerald-500 print:border-slate-200 print:bg-white print:text-[#0F172A]"
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       disabled={savingNotes}
                       onClick={handleSaveNotes}
-                      className="mt-2.5 rounded-xl bg-[#0F172A] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#1E293B] disabled:opacity-50 print:hidden"
+                      className="mt-2.5 print:hidden"
                     >
                       {savingNotes ? 'Saving...' : 'Save Doctor Notes'}
-                    </button>
-                  </div>
+                    </Button>
+                  </Card>
 
                   <AnalysisView
                     fileName={selectedReport.fileName}
@@ -690,13 +689,13 @@ export default function DoctorHospitalPortalPage() {
                   />
                 </>
               ) : (
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-10 text-center text-sm text-[#64748B]">
+                <Card className="p-10 text-center text-sm text-zinc-400">
                   No reports uploaded for{' '}
-                  <strong className="text-[#0F172A]">
+                  <strong className="text-white">
                     {selectedPatient.fullName}
                   </strong>{' '}
                   yet. Use the upload box above to analyze their first report.
-                </div>
+                </Card>
               )}
             </>
           )}

@@ -19,6 +19,13 @@ export async function POST(req: Request) {
     const patientId = formData.get('patientId')
       ? String(formData.get('patientId'))
       : undefined;
+    const dietPreference = formData.get('dietPreference')
+      ? String(formData.get('dietPreference'))
+      : undefined;
+    const age = formData.get('age') ? String(formData.get('age')) : undefined;
+    const healthFocus = formData.get('healthFocus')
+      ? String(formData.get('healthFocus'))
+      : undefined;
 
     const language: SupportedLanguage =
       languageRaw === 'hi' || languageRaw === 'gu' ? languageRaw : 'en';
@@ -67,6 +74,10 @@ export async function POST(req: Request) {
       mimeType: file.type,
       fileName: file.name,
       language,
+      patientContext:
+        dietPreference || age || healthFocus
+          ? { dietPreference, age, healthFocus }
+          : undefined,
     });
 
     let storedReportId: string | null = null;

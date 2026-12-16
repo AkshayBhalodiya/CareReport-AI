@@ -2,12 +2,12 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
   ArrowRight,
   BrainCircuit,
   CalendarClock,
-  Check,
   CheckCircle2,
   ClipboardCheck,
   FileText,
@@ -26,6 +26,9 @@ import {
   X,
 } from 'lucide-react';
 import { AnalysisView } from '@/components/AnalysisView';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { ReportAnalysisResult, SupportedLanguage } from '@/lib/types';
 
 const LOADING_STEPS = [
@@ -78,7 +81,8 @@ const SAMPLE_ANALYSIS: ReportAnalysisResult = {
       unit: 'mg/dL',
       referenceRange: '< 100 mg/dL',
       status: 'outside_range',
-      explanation: 'Elevated LDL cholesterol; focus on soluble fiber and healthy fats.',
+      explanation:
+        'Elevated LDL cholesterol; focus on soluble fiber and healthy fats.',
     },
     {
       parameter: 'Vitamin D (25-OH)',
@@ -107,10 +111,14 @@ const SAMPLE_ANALYSIS: ReportAnalysisResult = {
   ],
   dietChart: {
     morning: 'Warm water with soaked almonds (4-5) & walnuts (2).',
-    breakfast: 'Oats / vegetable daliya or 2 moong dal chilla with mint chutney.',
-    lunch: '2 multigrain rotis, 1 bowl dal, green sabzi, and fresh cucumber-tomato salad.',
-    eveningSnack: 'Roasted makhana or a seasonal fruit (apple / guava) with green tea.',
-    dinner: 'Light khichdi or grilled paneer/tofu with sautéed vegetables (by 8 PM).',
+    breakfast:
+      'Oats / vegetable daliya or 2 moong dal chilla with mint chutney.',
+    lunch:
+      '2 multigrain rotis, 1 bowl dal, green sabzi, and fresh cucumber-tomato salad.',
+    eveningSnack:
+      'Roasted makhana or a seasonal fruit (apple / guava) with green tea.',
+    dinner:
+      'Light khichdi or grilled paneer/tofu with sautéed vegetables (by 8 PM).',
     foodsToEat: [
       'Oats, barley, flaxseeds, and chia seeds for soluble fiber',
       'Almonds, walnuts, and olive/mustard oil in moderation',
@@ -148,6 +156,10 @@ export default function WalkInAnalyzerPage() {
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
   const [language, setLanguage] = useState<SupportedLanguage>('en');
+  const [showContext, setShowContext] = useState(false);
+  const [dietPreference, setDietPreference] = useState('Balanced');
+  const [age, setAge] = useState('');
+  const [healthFocus, setHealthFocus] = useState('');
   const [previewTab, setPreviewTab] = useState<'highlights' | 'diet' | 'plan'>(
     'highlights',
   );
@@ -199,6 +211,9 @@ export default function WalkInAnalyzerPage() {
       const fd = new FormData();
       fd.append('file', file);
       fd.append('language', language);
+      if (dietPreference) fd.append('dietPreference', dietPreference);
+      if (age.trim()) fd.append('age', age.trim());
+      if (healthFocus.trim()) fd.append('healthFocus', healthFocus.trim());
 
       const res = await fetch('/api/analyze', { method: 'POST', body: fd });
       const data = await res.json();
@@ -216,596 +231,725 @@ export default function WalkInAnalyzerPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col text-[#0F172A]">
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/75 bg-white/85 backdrop-blur-lg print:hidden">
+    <div className="flex min-h-screen flex-col bg-[#09090B] text-zinc-100">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090B]/90 backdrop-blur-md print:hidden">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F766E] to-[#0284C7] text-white shadow-sm">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-zinc-950">
               <HeartPulse className="h-5 w-5" />
             </div>
             <div>
-              <span className="flex items-center gap-1.5 text-sm font-extrabold tracking-tight text-[#0F172A]">
-                CareReport AI
-                <span className="rounded-md bg-gradient-to-r from-teal-50 to-sky-50 px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E] ring-1 ring-teal-200/70">
-                  AI
-                </span>
+              <span className="flex items-center gap-2 text-sm font-extrabold tracking-tight text-white">
+                CareReport
+                <Badge tone="emerald">AI</Badge>
               </span>
-              <span className="hidden text-[11px] font-medium text-[#64748B] sm:block">
-                Medical Report Intelligence &amp; Diet Planner
+              <span className="hidden text-[11px] text-zinc-400 sm:block">
+                Medical Report Intelligence
               </span>
             </div>
           </Link>
 
           <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50/75 px-3 py-1 text-[11px] font-semibold text-[#0F766E] md:inline-flex">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              AI Vision Ready • No Login Required
-            </span>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:-translate-y-0.5 hover:bg-[#1E293B]"
-            >
-              <Stethoscope className="h-3.5 w-3.5 text-teal-400" />
-              Doctor / Hospital Portal
+            <Badge tone="neutral" className="hidden md:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Walk-in Free • No Sign-up
+            </Badge>
+            <Link href="/login">
+              <Button variant="secondary" size="sm">
+                <Stethoscope className="h-3.5 w-3.5 text-emerald-400" />
+                Doctor / Hospital Portal
+              </Button>
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
         {!result ? (
-          <div className="space-y-12">
-            {/* Centered Hero Headline */}
-            <div className="mx-auto max-w-3xl text-center">
-              <h1 className="text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-[#0F172A] sm:text-5xl">
-                Upload any lab report.{' '}
-                <span className="text-[#0F766E]">AI explains it clearly.</span>
+          <div className="space-y-14">
+            {/* Hero Section */}
+            <motion.section
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              className="mx-auto max-w-3xl text-center"
+            >
+              <h1 className="text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-white sm:text-5xl">
+                Understand any lab report in seconds with{' '}
+                <span className="text-emerald-400">structured AI.</span>
               </h1>
-              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-base">
-                Instant plain-language summary, High/Low value highlights, a
-                5-meal Indian-friendly diet chart, and a daily follow-up plan —
-                in English, Hindi, or Gujarati.
+              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+                Upload a blood test, lipid panel, or thyroid PDF/photo. Get a
+                plain-language summary, High/Low highlights, a 5-meal diet
+                chart, and a follow-up plan in English, हिन्दी, or ગુજરાતી.
               </p>
-            </div>
 
-            {/* Interactive AI Workbench (Upload + Live Tabbed Preview) */}
-            <div className="grid items-stretch gap-6 lg:grid-cols-12">
-              {/* Left (7 cols): AI Analyzer Upload Card */}
-              <div className="lg:col-span-7">
-                <div className="h-full rounded-3xl bg-gradient-to-br from-teal-500/30 via-sky-500/25 to-indigo-500/20 p-[1.5px] shadow-xl shadow-slate-200/70">
-                  <div className="flex h-full flex-col justify-between space-y-6 rounded-[calc(1.5rem-1.5px)] bg-white p-5 sm:p-7">
-                    <div className="space-y-6">
-                      {/* Language Selector */}
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#475569]">
-                            <Languages className="h-4 w-4 text-[#0F766E]" />
-                            1. Output Language
-                          </label>
-                          <span className="text-[11px] font-medium text-[#64748B]">
-                            Summary + Diet + Plan
-                          </span>
-                        </div>
-                        <div className="mt-2.5 grid grid-cols-3 gap-2.5">
-                          {(
-                            [
-                              {
-                                code: 'en',
-                                label: 'English',
-                                sub: 'Simple English',
-                              },
-                              {
-                                code: 'hi',
-                                label: 'हिन्दी',
-                                sub: 'सरल हिन्दी',
-                              },
-                              {
-                                code: 'gu',
-                                label: 'ગુજરાતી',
-                                sub: 'સરળ ગુજરાતી',
-                              },
-                            ] as const
-                          ).map((item) => {
-                            const active = language === item.code;
-                            return (
-                              <button
-                                key={item.code}
-                                type="button"
-                                onClick={() => setLanguage(item.code)}
-                                className={`relative flex items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-all ${
-                                  active
-                                    ? 'border-[#0F766E] bg-teal-50/80 text-[#0F766E] ring-1 ring-[#0F766E]'
-                                    : 'border-slate-200 bg-white text-[#0F172A] hover:border-slate-300 hover:bg-slate-50/80'
-                                }`}
-                              >
-                                <div>
-                                  <span className="block text-sm font-bold">
-                                    {item.label}
-                                  </span>
-                                  <span className="hidden text-[11px] text-[#64748B] sm:block">
-                                    {item.sub}
-                                  </span>
-                                </div>
-                                {active && (
-                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0F766E] text-white">
-                                    <Check className="h-3 w-3" />
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Dropzone */}
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#475569]">
-                            <FileUp className="h-4 w-4 text-[#0F766E]" />
-                            2. Upload Report (PDF, JPG, PNG)
-                          </label>
-                          <span className="text-[11px] font-medium text-[#64748B]">
-                            Max 15 MB
-                          </span>
-                        </div>
-
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => fileInputRef.current?.click()}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              fileInputRef.current?.click();
-                            }
-                          }}
-                          onDragOver={(e) => {
-                            e.preventDefault();
-                            setDragging(true);
-                          }}
-                          onDragLeave={() => setDragging(false)}
-                          onDrop={handleDrop}
-                          className={`mt-2.5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-9 text-center transition-all ${
-                            dragging
-                              ? 'scale-[1.01] border-[#0F766E] bg-teal-50/80'
-                              : file
-                                ? 'border-emerald-300 bg-emerald-50/45'
-                                : 'border-slate-200 bg-[#F8FAFC] hover:border-teal-400 hover:bg-teal-50/25'
-                          }`}
-                        >
-                          <div
-                            className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-all ${
-                              file
-                                ? 'bg-emerald-100 text-[#059669]'
-                                : 'bg-gradient-to-br from-teal-100 to-sky-100 text-[#0F766E]'
-                            }`}
-                          >
-                            {file ? (
-                              <FileText className="h-7 w-7" />
-                            ) : (
-                              <UploadCloud className="h-7 w-7" />
-                            )}
-                          </div>
-                          <p className="mt-3.5 text-base font-bold text-[#0F172A]">
-                            {file
-                              ? file.name
-                              : dragging
-                                ? 'Drop your report right here'
-                                : 'Drag & drop your lab report, or click to browse'}
-                          </p>
-                          <p className="mt-1 text-xs text-[#64748B]">
-                            {file
-                              ? `${(file.size / 1024 / 1024).toFixed(2)} MB • Ready for AI extraction`
-                              : 'Supports pathology PDFs, phone photos, and scanned sheets'}
-                          </p>
-                          {file && !loading && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setFile(null);
-                                if (fileInputRef.current) {
-                                  fileInputRef.current.value = '';
-                                }
-                              }}
-                              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] shadow-2xs transition-colors hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626]"
-                            >
-                              <X className="h-3.5 w-3.5" />
-                              Remove file
-                            </button>
-                          )}
-                          <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                            className="hidden"
-                            onChange={(e) =>
-                              handleFileSelect(e.target.files?.[0] || null)
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      {error && (
-                        <div
-                          role="alert"
-                          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-[#B91C1C]"
-                        >
-                          {error}
-                        </div>
-                      )}
-
-                      {loading && (
-                        <div className="overflow-hidden rounded-2xl border border-teal-200 bg-[#0B1220] p-4 text-white">
-                          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-teal-300">
-                            <span className="flex items-center gap-2">
-                              <Sparkles className="h-4 w-4 shrink-0 animate-spin" />
-                              <span className="animate-gentle-pulse">
-                                {LOADING_STEPS[loadingStep]}
-                              </span>
-                            </span>
-                            <span className="font-mono text-[11px] text-slate-400">
-                              {loadingStep + 1}/{LOADING_STEPS.length}
-                            </span>
-                          </div>
-                          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-teal-400 to-sky-400 transition-all duration-700"
-                              style={{
-                                width: `${((loadingStep + 1) / LOADING_STEPS.length) * 100}%`,
-                              }}
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="space-y-4">
-                      <div className="flex flex-col gap-2.5 sm:flex-row">
-                        <button
-                          type="button"
-                          onClick={handleAnalyze}
-                          disabled={!file || loading}
-                          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0284C7] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-teal-900/10 transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {loading ? (
-                            <>
-                              <Sparkles className="h-4 w-4 animate-spin" />
-                              AI is Analyzing...
-                            </>
-                          ) : (
-                            <>
-                              <Sparkles className="h-4 w-4" />
-                              Analyze Report with AI
-                              <ArrowRight className="h-4 w-4" />
-                            </>
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={loading}
-                          onClick={() =>
-                            setResult({
-                              fileName: 'Sample_Lipid_CBC_Report.pdf',
-                              analysis: SAMPLE_ANALYSIS,
-                            })
-                          }
-                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-xs font-bold text-[#0F172A] shadow-2xs transition-colors hover:border-teal-300 hover:bg-teal-50/50 disabled:opacity-50"
-                        >
-                          <Play className="h-3.5 w-3.5 text-[#0F766E]" />
-                          Try Sample Report
-                        </button>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5 text-[11px] text-[#64748B]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Lock className="h-3.5 w-3.5 text-[#059669]" />
-                          In-memory processing — walk-in reports are never
-                          stored.
-                        </span>
-                        <Link
-                          href="/login"
-                          className="font-semibold text-[#0F766E] hover:underline"
-                        >
-                          Clinic / Doctor Portal →
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs text-zinc-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1">
+                  <Lock className="h-3.5 w-3.5 text-emerald-400" />
+                  Zero storage for walk-ins
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1">
+                  <Languages className="h-3.5 w-3.5 text-emerald-400" />
+                  English, Hindi &amp; Gujarati
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1">
+                  <Printer className="h-3.5 w-3.5 text-emerald-400" />
+                  Clean A4 PDF export
+                </span>
               </div>
+            </motion.section>
 
-              {/* Right (5 cols): Interactive Dark-Mode AI Intelligence Preview */}
-              <div className="lg:col-span-5">
-                <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-800 bg-[#0B1220] p-5 text-white shadow-xl shadow-slate-900/15 sm:p-6">
-                  <div className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-teal-500/20 blur-3xl" />
-                  <div className="pointer-events-none absolute -bottom-16 -left-16 h-44 w-44 rounded-full bg-sky-500/15 blur-3xl" />
-
-                  <div className="relative space-y-4">
-                    <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400/20 to-sky-400/20 text-teal-300 ring-1 ring-teal-400/30">
-                          <BrainCircuit className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-white">
-                            Live AI Output Preview
-                          </p>
-                          <p className="text-[11px] text-slate-400">
-                            Click tabs to preview what you get
-                          </p>
-                        </div>
-                      </div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/15 px-2.5 py-0.5 text-[10px] font-bold text-teal-300 ring-1 ring-teal-400/25">
-                        <Sparkles className="h-3 w-3" />
-                        AI Active
+            {/* Primary AI Workbench (Upload + Interactive Preview) */}
+            <motion.section
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.08 }}
+              className="grid items-stretch gap-6 lg:grid-cols-12"
+            >
+              {/* Left (7 cols): Upload & Language Card */}
+              <Card className="flex flex-col justify-between space-y-6 p-5 sm:p-7 lg:col-span-7">
+                <div className="space-y-6">
+                  {/* Animated Segmented Language Selector */}
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-400">
+                        <Languages className="h-4 w-4 text-emerald-400" />
+                        1. Output Language
+                      </label>
+                      <span className="text-[11px] text-zinc-500">
+                        Summary + Diet + Plan
                       </span>
                     </div>
 
-                    {/* Interactive Preview Tabs */}
-                    <div className="grid grid-cols-3 gap-1 rounded-xl bg-white/5 p-1">
+                    <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-xl border border-zinc-800 bg-zinc-950 p-1.5">
                       {(
                         [
-                          { id: 'highlights', label: 'Highlights' },
-                          { id: 'diet', label: 'Diet Chart' },
-                          { id: 'plan', label: 'Follow-Up' },
+                          {
+                            code: 'en',
+                            label: 'English',
+                            sub: 'Simple English',
+                          },
+                          {
+                            code: 'hi',
+                            label: 'हिन्दी',
+                            sub: 'सरल हिन्दी',
+                          },
+                          {
+                            code: 'gu',
+                            label: 'ગુજરાતી',
+                            sub: 'સરળ ગુજરાતી',
+                          },
                         ] as const
-                      ).map((tab) => (
+                      ).map((item) => {
+                        const active = language === item.code;
+                        return (
+                          <button
+                            key={item.code}
+                            type="button"
+                            onClick={() => setLanguage(item.code)}
+                            className="relative rounded-lg px-3 py-2 text-left transition-colors"
+                          >
+                            {active && (
+                              <motion.div
+                                layoutId="active-lang-pill"
+                                transition={{
+                                  type: 'spring',
+                                  stiffness: 420,
+                                  damping: 32,
+                                }}
+                                className="absolute inset-0 rounded-lg border border-zinc-700 bg-zinc-800"
+                              />
+                            )}
+                            <div className="relative z-10">
+                              <span
+                                className={`block text-sm font-bold ${
+                                  active ? 'text-white' : 'text-zinc-400'
+                                }`}
+                              >
+                                {item.label}
+                              </span>
+                              <span className="hidden text-[11px] text-zinc-500 sm:block">
+                                {item.sub}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Dropzone */}
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-400">
+                        <FileUp className="h-4 w-4 text-emerald-400" />
+                        2. Upload Report (PDF, JPG, PNG)
+                      </label>
+                      <span className="font-mono text-[11px] text-zinc-500">
+                        MAX 15 MB
+                      </span>
+                    </div>
+
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => fileInputRef.current?.click()}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          fileInputRef.current?.click();
+                        }
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setDragging(true);
+                      }}
+                      onDragLeave={() => setDragging(false)}
+                      onDrop={handleDrop}
+                      className={`mt-2.5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-10 text-center transition-all ${
+                        dragging
+                          ? 'border-emerald-400 bg-emerald-500/10'
+                          : file
+                            ? 'border-emerald-500/50 bg-emerald-500/5'
+                            : 'border-zinc-700 bg-zinc-950/70 hover:border-zinc-500 hover:bg-zinc-950'
+                      }`}
+                    >
+                      <div
+                        className={`flex h-12 w-12 items-center justify-center rounded-xl border ${
+                          file
+                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
+                            : 'border-zinc-800 bg-zinc-900 text-zinc-300'
+                        }`}
+                      >
+                        {file ? (
+                          <FileText className="h-6 w-6" />
+                        ) : (
+                          <UploadCloud className="h-6 w-6" />
+                        )}
+                      </div>
+                      <p className="mt-3.5 text-sm font-bold text-white sm:text-base">
+                        {file
+                          ? file.name
+                          : dragging
+                            ? 'Drop your report right here'
+                            : 'Drag & drop your lab report, or click to browse'}
+                      </p>
+                      <p className="mt-1 text-xs text-zinc-400">
+                        {file
+                          ? `${(file.size / 1024 / 1024).toFixed(2)} MB • Ready for AI extraction`
+                          : 'Supports pathology PDFs, phone photos, and scanned sheets'}
+                      </p>
+                      {file && !loading && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setFile(null);
+                            if (fileInputRef.current) {
+                              fileInputRef.current.value = '';
+                            }
+                          }}
+                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          Remove file
+                        </button>
+                      )}
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                        className="hidden"
+                        onChange={(e) =>
+                          handleFileSelect(e.target.files?.[0] || null)
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  {error && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-300"
+                    >
+                      {error}
+                    </div>
+                  )}
+
+                  {/* Optional Patient & Diet Context */}
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowContext((v) => !v)}
+                      className="flex w-full items-center justify-between text-left text-xs font-semibold text-zinc-300 hover:text-white"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Utensils className="h-3.5 w-3.5 text-emerald-400" />
+                        Personalize Diet &amp; Plan (Optional)
+                      </span>
+                      <span className="text-[11px] text-emerald-400">
+                        {showContext ? 'Hide' : `${dietPreference} • Customize`}
+                      </span>
+                    </button>
+
+                    {showContext && (
+                      <div className="mt-3 grid gap-2.5 border-t border-zinc-800 pt-3 sm:grid-cols-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-400">
+                            Diet Preference
+                          </label>
+                          <select
+                            value={dietPreference}
+                            onChange={(e) => setDietPreference(e.target.value)}
+                            className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-white outline-none focus:border-emerald-500"
+                          >
+                            <option value="Balanced">Balanced</option>
+                            <option value="Vegetarian">Vegetarian</option>
+                            <option value="Jain">Jain (No Onion/Garlic)</option>
+                            <option value="Diabetic-Friendly">
+                              Diabetic-Friendly
+                            </option>
+                            <option value="High-Protein">High-Protein</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-400">
+                            Patient Age
+                          </label>
+                          <input
+                            type="number"
+                            min="1"
+                            max="120"
+                            value={age}
+                            onChange={(e) => setAge(e.target.value)}
+                            placeholder="e.g. 42"
+                            className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-600 outline-none focus:border-emerald-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-400">
+                            Existing Conditions
+                          </label>
+                          <input
+                            value={healthFocus}
+                            onChange={(e) => setHealthFocus(e.target.value)}
+                            placeholder="e.g. BP, Thyroid"
+                            className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-600 outline-none focus:border-emerald-500"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {loading && (
+                    <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-emerald-400">
+                        <span className="flex items-center gap-2">
+                          <Sparkles className="h-4 w-4 shrink-0 animate-spin" />
+                          <span>{LOADING_STEPS[loadingStep]}</span>
+                        </span>
+                        <span className="font-mono text-[11px] text-zinc-500">
+                          {loadingStep + 1}/{LOADING_STEPS.length}
+                        </span>
+                      </div>
+                      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                        <motion.div
+                          className="h-full rounded-full bg-emerald-500"
+                          initial={{ width: '10%' }}
+                          animate={{
+                            width: `${((loadingStep + 1) / LOADING_STEPS.length) * 100}%`,
+                          }}
+                          transition={{ duration: 0.6 }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Action Row */}
+                <div className="space-y-4">
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={handleAnalyze}
+                      disabled={!file || loading}
+                      className="flex-1"
+                    >
+                      {loading ? (
+                        <>
+                          <Sparkles className="h-4 w-4 animate-spin" />
+                          Analyzing Report...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-4 w-4" />
+                          Analyze Report with AI
+                          <ArrowRight className="h-4 w-4" />
+                        </>
+                      )}
+                    </Button>
+
+                    <Button
+                      variant="secondary"
+                      size="lg"
+                      disabled={loading}
+                      onClick={() =>
+                        setResult({
+                          fileName: 'Sample_Lipid_CBC_Report.pdf',
+                          analysis: SAMPLE_ANALYSIS,
+                        })
+                      }
+                    >
+                      <Play className="h-3.5 w-3.5 text-emerald-400" />
+                      Try Sample
+                    </Button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 pt-3.5 text-[11px] text-zinc-400">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Lock className="h-3.5 w-3.5 text-emerald-400" />
+                      Processed in memory — never stored for walk-in users.
+                    </span>
+                    <Link
+                      href="/login"
+                      className="font-semibold text-emerald-400 hover:underline"
+                    >
+                      Clinic / Doctor Portal →
+                    </Link>
+                  </div>
+                </div>
+              </Card>
+
+              {/* Right (5 cols): Interactive Live AI Output Preview */}
+              <Card className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-emerald-400">
+                        <BrainCircuit className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-white">
+                          Interactive Output Preview
+                        </p>
+                        <p className="text-[11px] text-zinc-400">
+                          See how AI structures your report
+                        </p>
+                      </div>
+                    </div>
+                    <Badge tone="emerald">Sample</Badge>
+                  </div>
+
+                  {/* Animated Preview Tabs */}
+                  <div className="grid grid-cols-3 gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+                    {(
+                      [
+                        { id: 'highlights', label: 'Highlights' },
+                        { id: 'diet', label: 'Diet Chart' },
+                        { id: 'plan', label: 'Follow-Up' },
+                      ] as const
+                    ).map((tab) => {
+                      const active = previewTab === tab.id;
+                      return (
                         <button
                           key={tab.id}
                           type="button"
                           onClick={() => setPreviewTab(tab.id)}
-                          className={`rounded-lg py-1.5 text-[11px] font-bold transition-all ${
-                            previewTab === tab.id
-                              ? 'bg-[#0F766E] text-white shadow-xs'
-                              : 'text-slate-400 hover:text-white'
-                          }`}
+                          className="relative rounded-lg py-1.5 text-[11px] font-bold transition-colors"
                         >
-                          {tab.label}
+                          {active && (
+                            <motion.div
+                              layoutId="active-preview-tab"
+                              transition={{
+                                type: 'spring',
+                                stiffness: 420,
+                                damping: 32,
+                              }}
+                              className="absolute inset-0 rounded-lg bg-zinc-800"
+                            />
+                          )}
+                          <span
+                            className={`relative z-10 ${
+                              active ? 'text-white' : 'text-zinc-400'
+                            }`}
+                          >
+                            {tab.label}
+                          </span>
                         </button>
-                      ))}
-                    </div>
-
-                    {/* Tab Content */}
-                    {previewTab === 'highlights' && (
-                      <div className="space-y-2.5">
-                        <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-3">
-                          <div className="flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-2">
-                              <span className="rounded bg-red-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
-                                HIGH
-                              </span>
-                              <span className="font-bold text-white">
-                                LDL Cholesterol
-                              </span>
-                            </div>
-                            <span className="font-mono font-bold text-red-300">
-                              148 mg/dL
-                            </span>
-                          </div>
-                          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
-                            Mildly above target (&lt;100). Reducing fried foods
-                            &amp; adding oats helps bring it down.
-                          </p>
-                        </div>
-
-                        <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3">
-                          <div className="flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-2">
-                              <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
-                                LOW
-                              </span>
-                              <span className="font-bold text-white">
-                                Vitamin D (25-OH)
-                              </span>
-                            </div>
-                            <span className="font-mono font-bold text-amber-300">
-                              22 ng/mL
-                            </span>
-                          </div>
-                          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
-                            Slightly low. Morning sunlight (15–20 mins) and
-                            doctor advice recommended.
-                          </p>
-                        </div>
-
-                        <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3">
-                          <div className="flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-2">
-                              <span className="rounded bg-emerald-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
-                                NORMAL
-                              </span>
-                              <span className="font-bold text-white">
-                                Hemoglobin (Hb)
-                              </span>
-                            </div>
-                            <span className="font-mono font-bold text-emerald-300">
-                              13.8 g/dL
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {previewTab === 'diet' && (
-                      <div className="space-y-2.5 text-xs">
-                        <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                          <p className="font-bold text-teal-300">
-                            Breakfast &amp; Morning
-                          </p>
-                          <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-                            Soaked almonds + Oats or Moong dal chilla with mint
-                            chutney.
-                          </p>
-                        </div>
-                        <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                          <p className="font-bold text-teal-300">
-                            Lunch &amp; Dinner
-                          </p>
-                          <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-                            2 multigrain rotis, dal, green sabzi &amp; salad.
-                            Light khichdi or grilled paneer by 8 PM.
-                          </p>
-                        </div>
-                        <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3">
-                          <p className="font-bold text-emerald-300">
-                            Eat More: Oats, flaxseeds, leafy greens
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    {previewTab === 'plan' && (
-                      <div className="space-y-2.5 text-xs">
-                        <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                          <p className="flex items-center gap-1.5 font-bold text-teal-300">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Daily Routine
-                          </p>
-                          <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-                            30-min brisk walk, 15-min morning sunlight, and 2.5L+
-                            water daily.
-                          </p>
-                        </div>
-                        <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                          <p className="flex items-center gap-1.5 font-bold text-sky-300">
-                            <CalendarClock className="h-3.5 w-3.5" />
-                            Next Re-Test
-                          </p>
-                          <p className="mt-1 text-[11px] text-slate-300">
-                            Repeat Lipid Profile &amp; Vitamin D in 8–12 weeks.
-                          </p>
-                        </div>
-                        <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3">
-                          <p className="font-bold text-amber-300">
-                            Questions prepared for your next doctor visit
-                          </p>
-                        </div>
-                      </div>
-                    )}
+                      );
+                    })}
                   </div>
 
-                  {/* Animated AI Scan Footer */}
-                  <div className="relative mt-5 border-t border-white/10 pt-3.5">
-                    <div className="mb-2.5 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-                      <div className="animate-ai-scan h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-teal-400 to-sky-400" />
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-400">
-                      <span>A4 Print &amp; PDF Ready</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setResult({
-                            fileName: 'Sample_Lipid_CBC_Report.pdf',
-                            analysis: SAMPLE_ANALYSIS,
-                          })
-                        }
-                        className="font-bold text-teal-300 hover:text-teal-200"
-                      >
-                        Open Full Sample →
-                      </button>
-                    </div>
-                  </div>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={previewTab}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-2.5"
+                    >
+                      {previewTab === 'highlights' && (
+                        <>
+                          <div className="rounded-xl border border-red-500/25 bg-red-500/5 p-3">
+                            <div className="flex items-center justify-between text-xs">
+                              <div className="flex items-center gap-2">
+                                <span className="rounded bg-red-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                                  HIGH
+                                </span>
+                                <span className="font-bold text-white">
+                                  LDL Cholesterol
+                                </span>
+                              </div>
+                              <span className="font-mono font-bold text-red-300">
+                                148 mg/dL
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">
+                              Mildly above target (&lt;100). Reducing fried
+                              foods &amp; adding oats helps bring it down.
+                            </p>
+                          </div>
+
+                          <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3">
+                            <div className="flex items-center justify-between text-xs">
+                              <div className="flex items-center gap-2">
+                                <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[9px] font-bold text-zinc-950">
+                                  LOW
+                                </span>
+                                <span className="font-bold text-white">
+                                  Vitamin D (25-OH)
+                                </span>
+                              </div>
+                              <span className="font-mono font-bold text-amber-300">
+                                22 ng/mL
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">
+                              Slightly low. Morning sunlight (15–20 mins) and
+                              doctor guidance recommended.
+                            </p>
+                          </div>
+
+                          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3">
+                            <div className="flex items-center justify-between text-xs">
+                              <div className="flex items-center gap-2">
+                                <span className="rounded bg-emerald-500 px-1.5 py-0.5 text-[9px] font-bold text-zinc-950">
+                                  NORMAL
+                                </span>
+                                <span className="font-bold text-white">
+                                  Hemoglobin (Hb)
+                                </span>
+                              </div>
+                              <span className="font-mono font-bold text-emerald-300">
+                                13.8 g/dL
+                              </span>
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {previewTab === 'diet' && (
+                        <>
+                          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                            <p className="text-xs font-bold text-emerald-400">
+                              Breakfast &amp; Morning
+                            </p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
+                              Soaked almonds + Oats or Moong dal chilla with
+                              mint chutney.
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                            <p className="text-xs font-bold text-emerald-400">
+                              Lunch &amp; Dinner
+                            </p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
+                              2 multigrain rotis, dal, green sabzi &amp; salad.
+                              Light khichdi or grilled paneer by 8 PM.
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3">
+                            <p className="text-xs font-bold text-emerald-300">
+                              Eat More: Oats, flaxseeds, leafy greens
+                            </p>
+                          </div>
+                        </>
+                      )}
+
+                      {previewTab === 'plan' && (
+                        <>
+                          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                            <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Daily Routine
+                            </p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
+                              30-min brisk walk, 15-min morning sunlight, and
+                              2.5L+ water daily.
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                            <p className="flex items-center gap-1.5 text-xs font-bold text-white">
+                              <CalendarClock className="h-3.5 w-3.5 text-emerald-400" />
+                              Next Re-Test
+                            </p>
+                            <p className="mt-1 text-[11px] text-zinc-300">
+                              Repeat Lipid Profile &amp; Vitamin D in 8–12
+                              weeks.
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3">
+                            <p className="text-xs font-bold text-amber-300">
+                              Doctor visit questions included
+                            </p>
+                          </div>
+                        </>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
-              </div>
-            </div>
 
-            {/* 4-Card Output Breakdown */}
-            <section className="rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-xs sm:p-8">
+                <div className="mt-5 flex items-center justify-between border-t border-zinc-800 pt-3.5 text-[11px] text-zinc-400">
+                  <span>A4 Print &amp; PDF Ready</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setResult({
+                        fileName: 'Sample_Lipid_CBC_Report.pdf',
+                        analysis: SAMPLE_ANALYSIS,
+                      })
+                    }
+                    className="font-bold text-emerald-400 hover:text-emerald-300"
+                  >
+                    Open Full Sample →
+                  </button>
+                </div>
+              </Card>
+            </motion.section>
+
+            {/* How It Works (3-Step Flow) */}
+            <section className="space-y-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">
-                    Everything our AI builds from one report
+                  <h2 className="text-xl font-extrabold tracking-tight text-white">
+                    How CareReport AI works
                   </h2>
-                  <p className="mt-1 text-xs text-[#64748B] sm:text-sm">
-                    Clear, structured guidance for patients and families —
-                    formatted cleanly for A4 print or PDF.
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-[#334155]">
-                  <Printer className="h-3.5 w-3.5 text-[#0F766E]" />
-                  A4 Print &amp; PDF Ready
-                </span>
-              </div>
-
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4 transition-colors hover:border-teal-200">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100/80 text-[#0F766E]">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-3 text-sm font-bold text-[#0F172A]">
-                    Plain-Language Summary
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-                    Easy-to-read paragraphs explaining what the test checks and
-                    what needs attention.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4 transition-colors hover:border-red-200">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-100/80 text-[#DC2626]">
-                    <Activity className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-3 text-sm font-bold text-[#0F172A]">
-                    High / Low Highlights
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-                    Abnormal &amp; borderline values paired with exact
-                    laboratory reference ranges.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4 transition-colors hover:border-emerald-200">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100/80 text-[#059669]">
-                    <Utensils className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-3 text-sm font-bold text-[#0F172A]">
-                    5-Meal Diet Chart
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-                    Morning-to-dinner Indian-friendly meal plan plus foods to
-                    eat or limit.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4 transition-colors hover:border-amber-200">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100/80 text-[#D97706]">
-                    <ClipboardCheck className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-3 text-sm font-bold text-[#0F172A]">
-                    Follow-Up Action Plan
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-                    Daily routine steps, re-test timing, warning signs, and
-                    doctor questions.
+                  <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
+                    From raw laboratory PDF or phone photo to a clear patient
+                    action plan in three steps.
                   </p>
                 </div>
               </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {[
+                  {
+                    step: '01',
+                    title: 'Upload PDF or Photo',
+                    desc: 'Select any pathology report PDF or camera photo up to 15 MB and pick English, Hindi, or Gujarati.',
+                  },
+                  {
+                    step: '02',
+                    title: 'AI Extracts & Checks Ranges',
+                    desc: 'Every parameter, unit, and lab reference range is preserved and flagged as Normal, Borderline, High, or Low.',
+                  },
+                  {
+                    step: '03',
+                    title: 'Print or Share Care Plan',
+                    desc: 'Review the plain-language summary, 5-meal diet chart, and doctor questions — or export a clean A4 PDF.',
+                  },
+                ].map((item) => (
+                  <Card key={item.step} className="p-5">
+                    <span className="font-mono text-xs font-bold text-emerald-400">
+                      STEP {item.step}
+                    </span>
+                    <h3 className="mt-2 text-sm font-bold text-white">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                      {item.desc}
+                    </p>
+                  </Card>
+                ))}
+              </div>
+            </section>
+
+            {/* 4-Card Output Breakdown */}
+            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Card className="p-5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-emerald-400">
+                  <FileText className="h-5 w-5" />
+                </div>
+                <h3 className="mt-3.5 text-sm font-bold text-white">
+                  Plain-Language Summary
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                  Clear paragraphs explaining what the report checks and what
+                  needs attention.
+                </p>
+              </Card>
+
+              <Card className="p-5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-red-400">
+                  <Activity className="h-5 w-5" />
+                </div>
+                <h3 className="mt-3.5 text-sm font-bold text-white">
+                  High / Low Highlights
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                  Abnormal &amp; borderline values paired with exact reference
+                  ranges.
+                </p>
+              </Card>
+
+              <Card className="p-5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-emerald-400">
+                  <Utensils className="h-5 w-5" />
+                </div>
+                <h3 className="mt-3.5 text-sm font-bold text-white">
+                  5-Meal Diet Chart
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                  Morning-to-dinner Indian-friendly meal plan plus foods to eat
+                  or limit.
+                </p>
+              </Card>
+
+              <Card className="p-5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-amber-400">
+                  <ClipboardCheck className="h-5 w-5" />
+                </div>
+                <h3 className="mt-3.5 text-sm font-bold text-white">
+                  Follow-Up Action Plan
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                  Daily routine steps, re-test timing, warning signs, and doctor
+                  questions.
+                </p>
+              </Card>
             </section>
           </div>
         ) : (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
                   setResult(null);
                   setFile(null);
                 }}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#0F172A] shadow-2xs transition-colors hover:bg-slate-50"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Analyze Another Report
-              </button>
-              <span className="text-xs text-[#64748B]">
+              </Button>
+              <span className="text-xs text-zinc-400">
                 AI-generated summary for{' '}
-                <strong className="text-[#0F172A]">{result.fileName}</strong>
+                <strong className="text-white">{result.fileName}</strong>
               </span>
             </div>
             <AnalysisView
@@ -816,16 +960,16 @@ export default function WalkInAnalyzerPage() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200/80 bg-white/80 py-5 print:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-[#64748B] sm:px-6">
+      <footer className="border-t border-zinc-800/80 bg-[#09090B] py-5 print:hidden">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-zinc-500 sm:px-6">
           <p className="flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#0F766E]" />
-            CareReport AI • AI-powered educational report assistant (not a
-            medical diagnosis).
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+            CareReport AI • Educational report assistant (not a medical
+            diagnosis).
           </p>
           <Link
             href="/login"
-            className="font-semibold text-[#0F766E] hover:underline"
+            className="font-semibold text-emerald-400 hover:underline"
           >
             Doctor &amp; Hospital Portal
           </Link>
