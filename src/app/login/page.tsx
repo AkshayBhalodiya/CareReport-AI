@@ -61,48 +61,43 @@ export default function DoctorHospitalLoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen bg-[#09090B] text-zinc-100 lg:grid-cols-12">
+    <div className="grid min-h-screen bg-[#FAFAFA] text-zinc-950 lg:grid-cols-12">
       {/* Left Clinical Showcase Panel */}
-      <div className="hidden flex-col justify-between border-r border-zinc-800/80 bg-zinc-950 p-10 lg:col-span-5 lg:flex xl:p-14">
+      <div className="hidden flex-col justify-between border-r border-zinc-200 bg-white p-10 lg:col-span-5 lg:flex xl:p-14">
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-zinc-950">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
               <HeartPulse className="h-5 w-5" />
             </div>
-            <div>
-              <span className="flex items-center gap-2 text-sm font-extrabold tracking-tight text-white">
-                CareReport
-                <Badge tone="emerald">AI</Badge>
-              </span>
-              <span className="block text-[11px] text-zinc-400">
-                Hospital &amp; Clinic Workspace
-              </span>
-            </div>
+            <span className="text-sm font-extrabold tracking-tight text-zinc-950">
+              CareReport
+            </span>
+            <Badge tone="emerald">AI</Badge>
           </Link>
         </div>
 
         <div className="space-y-6">
-          <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.025em] text-white">
+          <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.025em] text-zinc-950">
             Patient-wise AI lab summaries, diet charts, and clinical notes in
             one place.
           </h2>
-          <p className="text-sm leading-relaxed text-zinc-400">
+          <p className="text-sm leading-relaxed text-zinc-600">
             Built for doctors, clinics, and diagnostic teams to explain lab
             results clearly and hand patients a structured care plan they can
             actually follow.
           </p>
 
-          <Card className="p-4">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+          <Card className="bg-zinc-50 p-4 shadow-none">
+            <div className="flex items-center justify-between border-b border-zinc-200 pb-2.5">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-xs font-bold text-zinc-950">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-xs font-bold text-white">
                   AM
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-white">
+                  <p className="text-xs font-bold text-zinc-950">
                     Patient: Aarav Mehta
                   </p>
-                  <p className="text-[10px] text-zinc-400">
+                  <p className="text-[10px] text-zinc-500">
                     Lipid Profile • Gujarati AI Summary
                   </p>
                 </div>
@@ -110,26 +105,26 @@ export default function DoctorHospitalLoginPage() {
               <Badge tone="emerald">Saved</Badge>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
-              <div className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-2 text-zinc-300">
-                <Users className="mb-1 h-3.5 w-3.5 text-emerald-400" />
+              <div className="rounded-lg border border-zinc-200 bg-white px-2.5 py-2 text-zinc-700">
+                <Users className="mb-1 h-3.5 w-3.5 text-emerald-600" />
                 Patient-wise history
               </div>
-              <div className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-2 text-zinc-300">
-                <FileText className="mb-1 h-3.5 w-3.5 text-emerald-400" />
+              <div className="rounded-lg border border-zinc-200 bg-white px-2.5 py-2 text-zinc-700">
+                <FileText className="mb-1 h-3.5 w-3.5 text-emerald-600" />
                 Notes &amp; PDF handout
               </div>
             </div>
           </Card>
 
           <div className="flex items-start gap-3 pt-1">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-emerald-600">
               <Languages className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-white">
+              <p className="text-sm font-semibold text-zinc-950">
                 English, Hindi &amp; Gujarati Output
               </p>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-zinc-600">
                 Generate patient-friendly summaries and Indian diet charts in
                 their preferred language.
               </p>
@@ -138,7 +133,7 @@ export default function DoctorHospitalLoginPage() {
         </div>
 
         <div className="flex items-center gap-2 text-xs text-zinc-500">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           Signed session cookies for clinic staff accounts
         </div>
       </div>
@@ -149,39 +144,39 @@ export default function DoctorHospitalLoginPage() {
           <div className="flex items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-zinc-600 transition-colors hover:bg-zinc-200/60 hover:text-zinc-950"
             >
               <ArrowLeft className="h-4 w-4" />
               Walk-in Analyzer
             </Link>
             <div className="flex items-center gap-2 lg:hidden">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500 text-zinc-950">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white">
                 <HeartPulse className="h-4 w-4" />
               </div>
-              <span className="text-sm font-bold text-white">
+              <span className="text-sm font-bold text-zinc-950">
                 CareReport AI
               </span>
             </div>
           </div>
 
-          <Card className="p-6 sm:p-8">
-            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+          <Card className="p-6 shadow-sm sm:p-8">
+            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
               <Stethoscope className="h-4 w-4" />
               Doctor &amp; Hospital Portal
             </div>
-            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white">
+            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-zinc-950">
               {mode === 'login'
                 ? 'Sign in to your clinic'
                 : 'Register your clinic or practice'}
             </h1>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+            <p className="mt-1 text-xs leading-relaxed text-zinc-500">
               {mode === 'login'
                 ? 'Access patient records, upload lab reports, and save clinical notes.'
                 : 'Create a clinic workspace to manage patients and store AI report analyses.'}
             </p>
 
             {/* Animated Mode Switcher */}
-            <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+            <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl border border-zinc-200 bg-zinc-100 p-1">
               {(['login', 'register'] as const).map((m) => {
                 const active = mode === m;
                 return (
@@ -199,15 +194,15 @@ export default function DoctorHospitalLoginPage() {
                         layoutId="auth-mode-pill"
                         transition={{
                           type: 'spring',
-                          stiffness: 420,
-                          damping: 32,
+                          stiffness: 450,
+                          damping: 34,
                         }}
-                        className="absolute inset-0 rounded-lg bg-zinc-800"
+                        className="absolute inset-0 rounded-lg bg-white shadow-2xs ring-1 ring-zinc-200/80"
                       />
                     )}
                     <span
                       className={`relative z-10 ${
-                        active ? 'text-white' : 'text-zinc-400'
+                        active ? 'text-zinc-950' : 'text-zinc-500'
                       }`}
                     >
                       {m === 'login' ? 'Sign In' : 'Register Clinic'}
@@ -223,7 +218,7 @@ export default function DoctorHospitalLoginPage() {
                   <div>
                     <label
                       htmlFor="org-name"
-                      className="block text-xs font-semibold text-zinc-300"
+                      className="block text-xs font-semibold text-zinc-800"
                     >
                       Hospital / Clinic Name
                     </label>
@@ -233,13 +228,13 @@ export default function DoctorHospitalLoginPage() {
                       value={organizationName}
                       onChange={(e) => setOrganizationName(e.target.value)}
                       placeholder="City Care Hospital"
-                      className="mt-1.5 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-emerald-500"
+                      className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 outline-none transition-colors focus:border-emerald-600 focus:bg-white"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="doctor-name"
-                      className="block text-xs font-semibold text-zinc-300"
+                      className="block text-xs font-semibold text-zinc-800"
                     >
                       Doctor / Staff Name
                     </label>
@@ -249,7 +244,7 @@ export default function DoctorHospitalLoginPage() {
                       value={doctorName}
                       onChange={(e) => setDoctorName(e.target.value)}
                       placeholder="Dr. Aarav Mehta"
-                      className="mt-1.5 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-emerald-500"
+                      className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 outline-none transition-colors focus:border-emerald-600 focus:bg-white"
                     />
                   </div>
                 </>
@@ -258,7 +253,7 @@ export default function DoctorHospitalLoginPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-semibold text-zinc-300"
+                  className="block text-xs font-semibold text-zinc-800"
                 >
                   Email Address
                 </label>
@@ -269,14 +264,14 @@ export default function DoctorHospitalLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="clinic@carereport.ai"
-                  className="mt-1.5 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-emerald-500"
+                  className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 outline-none transition-colors focus:border-emerald-600 focus:bg-white"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="password"
-                  className="block text-xs font-semibold text-zinc-300"
+                  className="block text-xs font-semibold text-zinc-800"
                 >
                   Password
                 </label>
@@ -288,7 +283,7 @@ export default function DoctorHospitalLoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2.5 pr-10 pl-3.5 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-emerald-500"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 pr-10 pl-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 outline-none transition-colors focus:border-emerald-600 focus:bg-white"
                   />
                   <button
                     type="button"
@@ -296,7 +291,7 @@ export default function DoctorHospitalLoginPage() {
                     aria-label={
                       showPassword ? 'Hide password' : 'Show password'
                     }
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-400 hover:text-white"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -310,7 +305,7 @@ export default function DoctorHospitalLoginPage() {
               {error && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-300"
+                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
                 >
                   {error}
                 </div>
@@ -332,11 +327,13 @@ export default function DoctorHospitalLoginPage() {
             </form>
 
             {mode === 'login' && (
-              <div className="mt-5 rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-xs">
+              <div className="mt-5 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 text-xs">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="font-bold text-white">Demo Clinic Account</p>
-                    <p className="mt-0.5 font-mono text-[11px] text-zinc-400">
+                    <p className="font-bold text-zinc-950">
+                      Demo Clinic Account
+                    </p>
+                    <p className="mt-0.5 font-mono text-[11px] text-zinc-600">
                       clinic@carereport.ai / Clinic@12345
                     </p>
                   </div>

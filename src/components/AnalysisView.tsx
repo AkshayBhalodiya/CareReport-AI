@@ -14,6 +14,7 @@ import {
   MessageSquare,
   MinusCircle,
   Printer,
+  Search,
   Send,
   ShieldAlert,
   Sparkles,
@@ -39,6 +40,7 @@ export function AnalysisView({
   patientName,
 }: AnalysisViewProps) {
   const [filter, setFilter] = useState<'all' | 'attention'>('all');
+  const [labSearch, setLabSearch] = useState('');
   const [copied, setCopied] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [question, setQuestion] = useState('');
@@ -144,8 +146,14 @@ export function AnalysisView({
   const outsideCount = analysis.findings.filter(
     (f) => f.status === 'outside_range',
   ).length;
-  const visibleFindings =
+  const totalCount = analysis.findings.length || 1;
+  const baseFindings =
     filter === 'attention' ? outsideFindings : analysis.findings;
+  const visibleFindings = labSearch.trim()
+    ? baseFindings.filter((f) =>
+        f.parameter.toLowerCase().includes(labSearch.trim().toLowerCase()),
+      )
+    : baseFindings;
 
   const summaryParagraphs = analysis.reportSummary
     .split(/\n+/)
@@ -154,25 +162,25 @@ export function AnalysisView({
 
   return (
     <div className="space-y-6 print:space-y-4">
-      {/* Print-Only Clinical Letterhead (White Paper) */}
-      <div className="hidden print:flex print:items-start print:justify-between print:border-b-2 print:border-[#0F766E] print:pb-3">
+      {/* Print-Only Clinical Letterhead */}
+      <div className="hidden print:flex print:items-start print:justify-between print:border-b-2 print:border-emerald-700 print:pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F766E] text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-700 text-white">
             <HeartPulse className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-base font-extrabold tracking-tight text-[#0F172A]">
+            <p className="text-base font-extrabold tracking-tight text-zinc-950">
               CareReport AI — Patient Care &amp; Report Summary
             </p>
-            <p className="text-[11px] text-[#475569]">
+            <p className="text-[11px] text-zinc-600">
               Report Type: <strong>{analysis.reportType}</strong> • Source:{' '}
               {fileName}
             </p>
           </div>
         </div>
-        <div className="text-right text-[11px] text-[#475569]">
+        <div className="text-right text-[11px] text-zinc-600">
           {patientName && (
-            <p className="font-bold text-[#0F172A]">Patient: {patientName}</p>
+            <p className="font-bold text-zinc-950">Patient: {patientName}</p>
           )}
           <p>
             Language: {analysis.language.toUpperCase()} •{' '}
@@ -181,7 +189,7 @@ export function AnalysisView({
         </div>
       </div>
 
-      {/* Web Report Header & Quick Section Jump */}
+      {/* Web Report Header & Quick Actions */}
       <Card className="p-5 sm:p-6 print:hidden">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -196,11 +204,11 @@ export function AnalysisView({
                 <Badge tone="emerald">Patient: {patientName}</Badge>
               )}
             </div>
-            <h2 className="mt-2.5 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+            <h2 className="mt-2.5 text-xl font-extrabold tracking-tight text-zinc-950 sm:text-2xl">
               Report Summary &amp; Care Plan
             </h2>
-            <p className="mt-1 text-xs text-zinc-400">
-              File: <span className="font-medium text-zinc-200">{fileName}</span>{' '}
+            <p className="mt-1 text-xs text-zinc-500">
+              File: <span className="font-medium text-zinc-800">{fileName}</span>{' '}
               • Analyzed with {analysis.modelUsed}
             </p>
           </div>
@@ -214,12 +222,12 @@ export function AnalysisView({
             >
               {speaking ? (
                 <>
-                  <Square className="h-3.5 w-3.5 text-red-400" />
+                  <Square className="h-3.5 w-3.5 text-red-600" />
                   Stop Audio
                 </>
               ) : (
                 <>
-                  <Volume2 className="h-4 w-4 text-emerald-400" />
+                  <Volume2 className="h-4 w-4 text-emerald-600" />
                   Listen Summary
                 </>
               )}
@@ -232,12 +240,12 @@ export function AnalysisView({
             >
               {copied ? (
                 <>
-                  <Check className="h-4 w-4 text-emerald-400" />
+                  <Check className="h-4 w-4 text-emerald-600" />
                   Copied!
                 </>
               ) : (
                 <>
-                  <Copy className="h-4 w-4 text-emerald-400" />
+                  <Copy className="h-4 w-4 text-emerald-600" />
                   Copy WhatsApp
                 </>
               )}
@@ -256,30 +264,53 @@ export function AnalysisView({
 
         {/* At-a-Glance Findings Breakdown */}
         {analysis.findings.length > 0 && (
-          <div className="mt-4 grid grid-cols-3 gap-2.5 border-t border-zinc-800 pt-4">
-            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 px-3 py-2.5">
-              <p className="text-[11px] font-semibold text-emerald-400">
-                Within Range
-              </p>
-              <p className="mt-0.5 font-mono text-lg font-extrabold text-white">
-                {withinCount}
-              </p>
+          <div className="mt-4 space-y-2.5 border-t border-zinc-200 pt-4">
+            <div className="grid grid-cols-3 gap-2.5">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2.5">
+                <p className="text-[11px] font-semibold text-emerald-700">
+                  Within Range
+                </p>
+                <p className="mt-0.5 font-mono text-lg font-extrabold text-zinc-950">
+                  {withinCount}
+                </p>
+              </div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2.5">
+                <p className="text-[11px] font-semibold text-amber-800">
+                  Borderline
+                </p>
+                <p className="mt-0.5 font-mono text-lg font-extrabold text-zinc-950">
+                  {borderlineCount}
+                </p>
+              </div>
+              <div className="rounded-xl border border-red-200 bg-red-50/60 px-3 py-2.5">
+                <p className="text-[11px] font-semibold text-red-700">
+                  Needs Attention
+                </p>
+                <p className="mt-0.5 font-mono text-lg font-extrabold text-zinc-950">
+                  {outsideCount}
+                </p>
+              </div>
             </div>
-            <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 px-3 py-2.5">
-              <p className="text-[11px] font-semibold text-amber-400">
-                Borderline
-              </p>
-              <p className="mt-0.5 font-mono text-lg font-extrabold text-white">
-                {borderlineCount}
-              </p>
-            </div>
-            <div className="rounded-xl border border-red-500/25 bg-red-500/5 px-3 py-2.5">
-              <p className="text-[11px] font-semibold text-red-400">
-                Needs Attention
-              </p>
-              <p className="mt-0.5 font-mono text-lg font-extrabold text-white">
-                {outsideCount}
-              </p>
+            {/* Proportional Health Bar */}
+            <div className="flex h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+              {withinCount > 0 && (
+                <div
+                  className="bg-emerald-500"
+                  style={{ width: `${(withinCount / totalCount) * 100}%` }}
+                />
+              )}
+              {borderlineCount > 0 && (
+                <div
+                  className="bg-amber-500"
+                  style={{ width: `${(borderlineCount / totalCount) * 100}%` }}
+                />
+              )}
+              {outsideCount > 0 && (
+                <div
+                  className="bg-red-500"
+                  style={{ width: `${(outsideCount / totalCount) * 100}%` }}
+                />
+              )}
             </div>
           </div>
         )}
@@ -287,38 +318,38 @@ export function AnalysisView({
         {/* Quick Jump Pills */}
         <nav
           aria-label="Report sections"
-          className="mt-4 flex flex-wrap gap-2 border-t border-zinc-800 pt-4"
+          className="mt-4 flex flex-wrap gap-2 border-t border-zinc-200 pt-4"
         >
           <a
             href="#summary"
-            className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+            className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
           >
             Summary
           </a>
           {analysis.mainHighlights.length > 0 && (
             <a
               href="#highlights"
-              className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+              className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
             >
               Highlights ({analysis.mainHighlights.length})
             </a>
           )}
           <a
             href="#diet"
-            className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+            className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
           >
             Diet Chart
           </a>
           <a
             href="#followup"
-            className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+            className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
           >
             Follow-Up Plan
           </a>
           {analysis.findings.length > 0 && (
             <a
               href="#findings"
-              className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+              className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
             >
               Lab Values ({analysis.findings.length})
             </a>
@@ -327,13 +358,13 @@ export function AnalysisView({
       </Card>
 
       {analysis.requiresManualReview && (
-        <div className="print-avoid-break flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200 print:rounded-xl print:border-amber-200 print:bg-amber-50 print:p-3 print:text-[#92400E]">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400 print:text-[#D97706]" />
+        <div className="print-avoid-break flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 print:rounded-xl print:p-3">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
           <div>
             <p className="font-bold">
               Please Verify Values Against Original Report
             </p>
-            <p className="mt-0.5 text-xs opacity-85">
+            <p className="mt-0.5 text-xs text-amber-800">
               Some numbers or text in the uploaded document were harder to read
               automatically.
             </p>
@@ -344,21 +375,21 @@ export function AnalysisView({
       {/* Plain-Language Summary */}
       <section
         id="summary"
-        className="print-avoid-break scroll-mt-20 rounded-2xl border border-zinc-800/90 bg-zinc-900/90 p-6 print:rounded-xl print:border-slate-300 print:bg-white print:p-4"
+        className="print-avoid-break scroll-mt-20 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs print:rounded-xl print:border-zinc-300 print:p-4 print:shadow-none"
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950 text-emerald-400 print:border-0 print:bg-teal-50 print:text-[#0F766E]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
             <FileText className="h-4 w-4" />
           </div>
-          <h3 className="text-base font-extrabold text-white print:text-[#0F172A]">
+          <h3 className="text-base font-extrabold text-zinc-950">
             Plain-Language Report Summary
           </h3>
         </div>
-        <div className="mt-4 max-w-[70ch] space-y-3 rounded-xl border border-zinc-800 bg-zinc-950 p-4 sm:p-5 print:mt-3 print:max-w-none print:border-slate-200 print:bg-[#F8FAFC] print:p-3.5">
+        <div className="mt-4 max-w-[70ch] space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 sm:p-5 print:mt-3 print:max-w-none print:p-3.5">
           {summaryParagraphs.map((para, i) => (
             <p
               key={i}
-              className="text-sm leading-7 text-zinc-200 sm:text-[15px] print:text-[10pt] print:leading-relaxed print:text-[#1E293B]"
+              className="text-sm leading-7 text-zinc-800 sm:text-[15px] print:text-[10pt] print:leading-relaxed"
             >
               {para}
             </p>
@@ -370,29 +401,29 @@ export function AnalysisView({
       {analysis.mainHighlights.length > 0 && (
         <section
           id="highlights"
-          className="scroll-mt-20 rounded-2xl border border-zinc-800/90 bg-zinc-900/90 p-6 print:rounded-xl print:border-slate-300 print:bg-white print:p-4"
+          className="scroll-mt-20 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs print:rounded-xl print:border-zinc-300 print:p-4 print:shadow-none"
         >
-          <h3 className="text-base font-extrabold text-white print:text-[#0F172A]">
+          <h3 className="text-base font-extrabold text-zinc-950">
             Main Highlights (High / Low / Key Values)
           </h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 print:mt-3 print:grid-cols-2 print:gap-2.5">
             {analysis.mainHighlights.map((h, idx) => {
               const boxClass =
                 h.tag === 'HIGH'
-                  ? 'border-red-500/25 bg-red-500/5 print:border-red-200 print:bg-red-50/50'
+                  ? 'border-red-200 bg-red-50/50'
                   : h.tag === 'LOW'
-                    ? 'border-amber-500/25 bg-amber-500/5 print:border-amber-200 print:bg-amber-50/50'
+                    ? 'border-amber-200 bg-amber-50/50'
                     : h.tag === 'BORDERLINE'
-                      ? 'border-amber-500/25 bg-amber-500/5 print:border-amber-200 print:bg-amber-50/35'
-                      : 'border-emerald-500/25 bg-emerald-500/5 print:border-emerald-200 print:bg-emerald-50/40';
+                      ? 'border-amber-200 bg-amber-50/35'
+                      : 'border-emerald-200 bg-emerald-50/40';
               const tagClass =
                 h.tag === 'HIGH'
-                  ? 'bg-red-500 text-white print:bg-[#DC2626]'
+                  ? 'bg-red-600 text-white'
                   : h.tag === 'LOW'
-                    ? 'bg-amber-500 text-zinc-950 print:bg-[#D97706] print:text-white'
+                    ? 'bg-amber-600 text-white'
                     : h.tag === 'BORDERLINE'
-                      ? 'bg-amber-500 text-zinc-950 print:bg-amber-600 print:text-white'
-                      : 'bg-emerald-500 text-zinc-950 print:bg-[#059669] print:text-white';
+                      ? 'bg-amber-600 text-white'
+                      : 'bg-emerald-600 text-white';
 
               return (
                 <div
@@ -406,18 +437,18 @@ export function AnalysisView({
                       >
                         {h.tag}
                       </span>
-                      <span className="text-sm font-bold text-white print:text-xs print:text-[#0F172A]">
+                      <span className="text-sm font-bold text-zinc-950 print:text-xs">
                         {h.parameter}
                       </span>
                     </div>
-                    <span className="shrink-0 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-0.5 font-mono text-xs font-bold text-white print:border-slate-200 print:bg-white print:text-[#0F172A]">
+                    <span className="shrink-0 rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-mono text-xs font-bold text-zinc-950">
                       {h.value}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] font-medium text-zinc-400 print:text-[#64748B]">
+                  <p className="mt-1.5 text-[11px] font-medium text-zinc-500">
                     Normal Range: {h.normalRange || 'See lab sheet'}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-300 print:text-[#334155]">
+                  <p className="mt-2 text-xs leading-relaxed text-zinc-700">
                     {h.meaning}
                   </p>
                 </div>
@@ -430,13 +461,13 @@ export function AnalysisView({
       {/* Detailed Diet Chart */}
       <section
         id="diet"
-        className="scroll-mt-20 rounded-2xl border border-zinc-800/90 bg-zinc-900/90 p-6 print:rounded-xl print:border-slate-300 print:bg-white print:p-4"
+        className="scroll-mt-20 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs print:rounded-xl print:border-zinc-300 print:p-4 print:shadow-none"
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950 text-emerald-400 print:border-0 print:bg-emerald-50 print:text-[#059669]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
             <Utensils className="h-4 w-4" />
           </div>
-          <h3 className="text-base font-extrabold text-white print:text-[#0F172A]">
+          <h3 className="text-base font-extrabold text-zinc-950">
             Recommended Daily Diet Chart
           </h3>
         </div>
@@ -451,13 +482,13 @@ export function AnalysisView({
           ].map((meal) => (
             <div
               key={meal.label}
-              className="print-avoid-break rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 print:border-slate-300 print:bg-[#F8FAFC] print:p-3"
+              className="print-avoid-break rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 print:border-zinc-300 print:p-3"
             >
-              <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 print:text-[#0F766E]">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
                 <Clock className="h-3.5 w-3.5 shrink-0" />
                 {meal.label}
               </p>
-              <p className="mt-2 text-xs leading-relaxed text-zinc-300 print:text-[#334155]">
+              <p className="mt-2 text-xs leading-relaxed text-zinc-700">
                 {meal.value}
               </p>
             </div>
@@ -465,29 +496,29 @@ export function AnalysisView({
         </div>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2 print:mt-3 print:grid-cols-2 print:gap-3">
-          <div className="print-avoid-break rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4 print:border-emerald-200 print:bg-emerald-50/45 print:p-3">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 print:text-[#059669]">
+          <div className="print-avoid-break rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 print:p-3">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
               <CheckCircle2 className="h-4 w-4" />
               Foods to Eat More
             </p>
-            <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-zinc-200 print:text-[#1E293B]">
+            <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-zinc-800">
               {analysis.dietChart.foodsToEat.map((item, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 print:bg-[#059669]" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="print-avoid-break rounded-xl border border-red-500/25 bg-red-500/5 p-4 print:border-red-200 print:bg-red-50/45 print:p-3">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-red-400 print:text-[#DC2626]">
+          <div className="print-avoid-break rounded-xl border border-red-200 bg-red-50/45 p-4 print:p-3">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-red-700">
               <MinusCircle className="h-4 w-4" />
               Foods to Limit / Avoid
             </p>
-            <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-zinc-200 print:text-[#1E293B]">
+            <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-zinc-800">
               {analysis.dietChart.foodsToAvoid.map((item, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-400 print:bg-[#DC2626]" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -499,27 +530,27 @@ export function AnalysisView({
       {/* Detailed Follow-Up & Action Plan */}
       <section
         id="followup"
-        className="scroll-mt-20 rounded-2xl border border-zinc-800/90 bg-zinc-900/90 p-6 print:rounded-xl print:border-slate-300 print:bg-white print:p-4"
+        className="scroll-mt-20 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs print:rounded-xl print:border-zinc-300 print:p-4 print:shadow-none"
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950 text-emerald-400 print:border-0 print:bg-teal-50 print:text-[#0F766E]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
             <ClipboardCheck className="h-4 w-4" />
           </div>
-          <h3 className="text-base font-extrabold text-white print:text-[#0F172A]">
+          <h3 className="text-base font-extrabold text-zinc-950">
             Detailed Follow-Up &amp; Daily Action Plan
           </h3>
         </div>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2 print:mt-3 print:grid-cols-2 print:gap-3">
-          <div className="print-avoid-break rounded-xl border border-zinc-800 bg-zinc-950 p-4 print:border-slate-300 print:bg-[#F8FAFC] print:p-3">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 print:text-[#0F766E]">
+          <div className="print-avoid-break rounded-xl border border-zinc-200 bg-zinc-50 p-4 print:border-zinc-300 print:p-3">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
               <CheckCircle2 className="h-4 w-4" />
               What to Follow Daily
             </p>
-            <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-zinc-200 print:text-[#1E293B]">
+            <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-zinc-800">
               {analysis.followUpPlan.dailyRoutine.map((step, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-zinc-800 font-mono text-[10px] font-bold text-emerald-400 print:bg-teal-100 print:text-[#0F766E]">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-mono text-[10px] font-bold text-emerald-700">
                     {i + 1}
                   </span>
                   <span>{step}</span>
@@ -529,25 +560,25 @@ export function AnalysisView({
           </div>
 
           <div className="space-y-4 print:space-y-3">
-            <div className="print-avoid-break rounded-xl border border-zinc-800 bg-zinc-950 p-4 print:border-teal-200 print:bg-teal-50/45 print:p-3">
-              <p className="flex items-center gap-1.5 text-xs font-bold text-white print:text-[#0F766E]">
-                <CalendarClock className="h-4 w-4 text-emerald-400 print:text-[#0F766E]" />
+            <div className="print-avoid-break rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 print:p-3">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                <CalendarClock className="h-4 w-4" />
                 Next Follow-Up &amp; Re-Test Timing
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-300 print:text-[#1E293B]">
+              <p className="mt-1.5 text-xs leading-relaxed text-zinc-800">
                 {analysis.followUpPlan.nextCheckup}
               </p>
             </div>
 
-            <div className="print-avoid-break rounded-xl border border-amber-500/25 bg-amber-500/5 p-4 print:border-amber-200 print:bg-amber-50/45 print:p-3">
-              <p className="flex items-center gap-1.5 text-xs font-bold text-amber-400 print:text-[#B45309]">
+            <div className="print-avoid-break rounded-xl border border-amber-200 bg-amber-50/45 p-4 print:p-3">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-amber-800">
                 <Stethoscope className="h-4 w-4" />
                 Questions to Ask Your Doctor
               </p>
-              <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-zinc-200 print:text-[#1E293B]">
+              <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-zinc-800">
                 {analysis.followUpPlan.doctorQuestions.map((q, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400 print:bg-[#D97706]" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600" />
                     <span>{q}</span>
                   </li>
                 ))}
@@ -557,15 +588,15 @@ export function AnalysisView({
         </div>
 
         {analysis.followUpPlan.warningSigns.length > 0 && (
-          <div className="print-avoid-break mt-4 rounded-xl border border-red-500/25 bg-red-500/5 p-4 print:mt-3 print:border-red-200 print:bg-red-50/55 print:p-3">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-red-400 print:text-[#DC2626]">
+          <div className="print-avoid-break mt-4 rounded-xl border border-red-200 bg-red-50/55 p-4 print:mt-3 print:p-3">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-red-700">
               <ShieldAlert className="h-4 w-4" />
               When to Contact a Doctor Promptly
             </p>
-            <ul className="mt-2 space-y-1 text-xs leading-relaxed text-red-200 print:text-[#7F1D1D]">
+            <ul className="mt-2 space-y-1 text-xs leading-relaxed text-red-900">
               {analysis.followUpPlan.warningSigns.map((w, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-400 print:bg-[#DC2626]" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
                   <span>{w}</span>
                 </li>
               ))}
@@ -578,20 +609,32 @@ export function AnalysisView({
       {analysis.findings.length > 0 && (
         <section
           id="findings"
-          className="scroll-mt-20 rounded-2xl border border-zinc-800/90 bg-zinc-900/90 print:rounded-xl print:border-slate-300 print:bg-white"
+          className="scroll-mt-20 rounded-2xl border border-zinc-200 bg-white shadow-2xs print:rounded-xl print:border-zinc-300 print:shadow-none"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 p-5 print:border-slate-200 print:px-4 print:py-3">
-            <h3 className="text-base font-extrabold text-white print:text-[#0F172A]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 p-5 print:px-4 print:py-3">
+            <h3 className="text-base font-extrabold text-zinc-950">
               Complete Lab Values ({analysis.findings.length})
             </h3>
-            <div className="flex gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950 p-1 print:hidden">
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
+              {analysis.findings.length > 4 && (
+                <div className="relative">
+                  <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+                  <input
+                    value={labSearch}
+                    onChange={(e) => setLabSearch(e.target.value)}
+                    placeholder="Filter parameter..."
+                    className="rounded-lg border border-zinc-200 bg-zinc-50 py-1.5 pr-3 pl-8 text-xs text-zinc-950 placeholder:text-zinc-400 outline-none focus:border-emerald-600 focus:bg-white"
+                  />
+                </div>
+              )}
+              <div className="flex gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100 p-1">
               <button
                 type="button"
                 onClick={() => setFilter('all')}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                   filter === 'all'
-                    ? 'bg-zinc-800 text-white'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'bg-white text-zinc-950 shadow-2xs'
+                    : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
                 All ({analysis.findings.length})
@@ -601,18 +644,19 @@ export function AnalysisView({
                 onClick={() => setFilter('attention')}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                   filter === 'attention'
-                    ? 'bg-red-500 text-white'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'bg-red-600 text-white shadow-2xs'
+                    : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
                 Needs Attention ({outsideFindings.length})
               </button>
+              </div>
             </div>
           </div>
 
-          <div className="divide-y divide-zinc-800/80 print:divide-slate-200">
+          <div className="divide-y divide-zinc-200">
             {visibleFindings.length === 0 ? (
-              <p className="p-6 text-center text-xs text-zinc-400 print:text-[#64748B]">
+              <p className="p-6 text-center text-xs text-zinc-500">
                 All recorded values are within normal range.
               </p>
             ) : (
@@ -621,21 +665,21 @@ export function AnalysisView({
                   f.status === 'outside_range'
                     ? {
                         label: 'Outside Range',
-                        cls: 'bg-red-500/10 text-red-300 border-red-500/30 print:bg-red-50 print:text-[#DC2626] print:border-red-200',
+                        cls: 'bg-red-50 text-red-700 border-red-200',
                       }
                     : f.status === 'borderline'
                       ? {
                           label: 'Borderline',
-                          cls: 'bg-amber-500/10 text-amber-300 border-amber-500/30 print:bg-amber-50 print:text-[#B45309] print:border-amber-200',
+                          cls: 'bg-amber-50 text-amber-800 border-amber-200',
                         }
                       : f.status === 'within_range'
                         ? {
                             label: 'Within Range',
-                            cls: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 print:bg-emerald-50 print:text-[#059669] print:border-emerald-200',
+                            cls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
                           }
                         : {
                             label: 'Recorded',
-                            cls: 'bg-zinc-800 text-zinc-300 border-zinc-700 print:bg-slate-100 print:text-[#475569] print:border-slate-200',
+                            cls: 'bg-zinc-100 text-zinc-700 border-zinc-200',
                           };
 
                 return (
@@ -645,7 +689,7 @@ export function AnalysisView({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-white print:text-xs print:text-[#0F172A]">
+                        <span className="text-sm font-bold text-zinc-950 print:text-xs">
                           {f.parameter}
                         </span>
                         <span
@@ -655,15 +699,15 @@ export function AnalysisView({
                         </span>
                       </div>
                       <div className="flex items-center gap-3 text-xs">
-                        <span className="font-mono font-bold text-white print:text-[#0F172A]">
+                        <span className="font-mono font-bold text-zinc-950">
                           {f.observedValue} {f.unit}
                         </span>
-                        <span className="text-zinc-400 print:text-[#64748B]">
+                        <span className="text-zinc-500">
                           Ref: {f.referenceRange || 'N/A'}
                         </span>
                       </div>
                     </div>
-                    <p className="text-xs leading-relaxed text-zinc-400 print:text-[#475569]">
+                    <p className="text-xs leading-relaxed text-zinc-600">
                       {f.explanation}
                     </p>
                   </div>
@@ -677,14 +721,14 @@ export function AnalysisView({
       {/* Interactive Follow-Up Q&A */}
       <Card className="p-5 sm:p-6 print:hidden">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950 text-emerald-400">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
             <MessageSquare className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-white">
+            <h3 className="text-sm font-extrabold text-zinc-950">
               Ask AI About This Report
             </h3>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-zinc-500">
               Ask food, lifestyle, or lab value questions based on your results.
             </p>
           </div>
@@ -701,7 +745,7 @@ export function AnalysisView({
               type="button"
               disabled={asking}
               onClick={() => handleAskQuestion(preset)}
-              className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-[11px] font-semibold text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white disabled:opacity-50"
+              className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-[11px] font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-50"
             >
               {preset}
             </button>
@@ -713,17 +757,17 @@ export function AnalysisView({
             {qaList.map((item, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-xs"
+                className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 text-xs"
               >
-                <p className="font-bold text-emerald-400">Q: {item.q}</p>
-                <p className="mt-1.5 leading-relaxed text-zinc-200">{item.a}</p>
+                <p className="font-bold text-emerald-700">Q: {item.q}</p>
+                <p className="mt-1.5 leading-relaxed text-zinc-800">{item.a}</p>
               </div>
             ))}
           </div>
         )}
 
         {askError && (
-          <p className="mt-3 text-xs font-medium text-red-400">{askError}</p>
+          <p className="mt-3 text-xs font-medium text-red-600">{askError}</p>
         )}
 
         <form
@@ -737,7 +781,7 @@ export function AnalysisView({
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask a follow-up question about your report..."
-            className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-emerald-500"
+            className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs text-zinc-950 placeholder:text-zinc-400 outline-none focus:border-emerald-600 focus:bg-white"
           />
           <Button
             type="submit"
@@ -755,10 +799,8 @@ export function AnalysisView({
         </form>
       </Card>
 
-      <div className="print-avoid-break rounded-2xl border border-zinc-800/90 bg-zinc-900/90 p-4 text-xs leading-relaxed text-zinc-400 print:rounded-xl print:border-slate-300 print:bg-white print:p-3 print:text-[#64748B]">
-        <strong className="text-white print:text-[#0F172A]">
-          Medical Disclaimer:
-        </strong>{' '}
+      <div className="print-avoid-break rounded-2xl border border-zinc-200 bg-white p-4 text-xs leading-relaxed text-zinc-500 print:rounded-xl print:border-zinc-300 print:p-3">
+        <strong className="text-zinc-950">Medical Disclaimer:</strong>{' '}
         {analysis.disclaimer}
       </div>
     </div>

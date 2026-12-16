@@ -4,11 +4,11 @@ import { cn } from '@/lib/utils';
 type BadgeTone = 'neutral' | 'emerald' | 'red' | 'amber' | 'sky';
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'border-zinc-700/80 bg-zinc-800/80 text-zinc-300',
-  emerald: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
-  red: 'border-red-500/30 bg-red-500/10 text-red-300',
-  amber: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
-  sky: 'border-sky-500/30 bg-sky-500/10 text-sky-300',
+  neutral: 'border-zinc-200 bg-zinc-100 text-zinc-700',
+  emerald: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  red: 'border-red-200 bg-red-50 text-red-700',
+  amber: 'border-amber-200 bg-amber-50 text-amber-800',
+  sky: 'border-sky-200 bg-sky-50 text-sky-700',
 };
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
