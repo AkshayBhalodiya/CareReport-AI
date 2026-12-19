@@ -12,9 +12,9 @@ export interface ButtonProps
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-zinc-950 text-white hover:bg-zinc-800 shadow-xs disabled:bg-zinc-200 disabled:text-zinc-400',
+    'bg-[#087A5B] text-white hover:bg-[#075E46] shadow-[0_8px_18px_-10px_rgba(8,122,91,0.75)] disabled:bg-zinc-200 disabled:text-zinc-400 disabled:shadow-none',
   accent:
-    'bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs disabled:bg-zinc-200 disabled:text-zinc-400',
+    'bg-[#087A5B] text-white hover:bg-[#075E46] shadow-[0_8px_18px_-10px_rgba(8,122,91,0.75)] disabled:bg-zinc-200 disabled:text-zinc-400 disabled:shadow-none',
   secondary:
     'border border-zinc-200 bg-white text-zinc-900 hover:border-zinc-300 hover:bg-zinc-50 shadow-2xs',
   ghost:

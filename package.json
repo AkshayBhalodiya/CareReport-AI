@@ -6,12 +6,14 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start -p 3001",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:import-json": "node scripts/import-json-to-mongodb.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.3",
     "lucide-react": "^0.468.0",
+    "mongodb": "^7.10.1",
     "next": "^15.1.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -19,6 +21,7 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^20.17.0",
     "@types/react": "^19.0.0",

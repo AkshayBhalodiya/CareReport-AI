@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #FAFAFA;
+  --background: #F7F9F8;
   --foreground: #09090B;
-  --accent: #059669;
+  --accent: #087A5B;
+  --accent-dark: #075E46;
+  --accent-soft: #EAF7F1;
 }
 
 ::selection {
@@ -22,6 +24,97 @@ body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 8% 5%, rgba(16, 185, 129, 0.08), transparent 24rem),
+    radial-gradient(circle at 92% 18%, rgba(14, 116, 144, 0.05), transparent 24rem),
+    #F7F9F8;
+}
+
+.landing-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(216, 229, 218, 0.42), transparent 34rem),
+    #f8f7f2;
+}
+
+.landing-shell ::selection {
+  background: #dcebe1;
+  color: #17483b;
+}
+
+.app-shell::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.38;
+  background-image:
+    linear-gradient(rgba(24, 24, 27, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(24, 24, 27, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+
+.premium-card {
+  border: 1px solid rgba(228, 228, 231, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 1px 2px rgba(24, 24, 27, 0.03),
+    0 18px 45px -32px rgba(24, 24, 27, 0.28);
+  backdrop-filter: blur(12px);
+}
+
+.display-title {
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.soft-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #E4E4E7 12%, #E4E4E7 88%, transparent);
+}
+
+.status-dot {
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+}
+
+@keyframes gentle-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+.gentle-pulse {
+  animation: gentle-pulse 2.4s ease-in-out infinite;
+}
+
+.report-section {
+  border: 1px solid rgba(228, 228, 231, 0.92) !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow:
+    0 1px 2px rgba(24, 24, 27, 0.025),
+    0 16px 40px -34px rgba(24, 24, 27, 0.24) !important;
+}
+
+input,
+textarea,
+select,
+button {
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #10B981;
 }
 
 .font-mono {

@@ -146,6 +146,9 @@ export function AnalysisView({
   const outsideCount = analysis.findings.filter(
     (f) => f.status === 'outside_range',
   ).length;
+  const unknownCount = analysis.findings.filter(
+    (f) => f.status === 'unknown',
+  ).length;
   const totalCount = analysis.findings.length || 1;
   const baseFindings =
     filter === 'attention' ? outsideFindings : analysis.findings;
@@ -265,7 +268,7 @@ export function AnalysisView({
         {/* At-a-Glance Findings Breakdown */}
         {analysis.findings.length > 0 && (
           <div className="mt-4 space-y-2.5 border-t border-zinc-200 pt-4">
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2.5">
                 <p className="text-[11px] font-semibold text-emerald-700">
                   Within Range
@@ -290,6 +293,14 @@ export function AnalysisView({
                   {outsideCount}
                 </p>
               </div>
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5">
+                <p className="text-[11px] font-semibold text-zinc-600">
+                  Needs Review
+                </p>
+                <p className="mt-0.5 font-mono text-lg font-extrabold text-zinc-950">
+                  {unknownCount}
+                </p>
+              </div>
             </div>
             {/* Proportional Health Bar */}
             <div className="flex h-2 w-full overflow-hidden rounded-full bg-zinc-100">
@@ -309,6 +320,12 @@ export function AnalysisView({
                 <div
                   className="bg-red-500"
                   style={{ width: `${(outsideCount / totalCount) * 100}%` }}
+                />
+              )}
+              {unknownCount > 0 && (
+                <div
+                  className="bg-zinc-400"
+                  style={{ width: `${(unknownCount / totalCount) * 100}%` }}
                 />
               )}
             </div>
@@ -354,6 +371,12 @@ export function AnalysisView({
               Lab Values ({analysis.findings.length})
             </a>
           )}
+          <a
+            href="#report-details"
+            className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
+          >
+            Report Details
+          </a>
         </nav>
       </Card>
 
@@ -372,10 +395,82 @@ export function AnalysisView({
         </div>
       )}
 
+      <section
+        id="report-details"
+        className="report-section scroll-mt-20 p-6 print:p-4"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="text-base font-extrabold text-zinc-950">
+              Report Details &amp; Extraction Notes
+            </h3>
+            <p className="mt-1 text-xs text-zinc-500">
+              {analysis.findings.length} individual result
+              {analysis.findings.length === 1 ? '' : 's'} extracted. Check each
+              value against the original report.
+            </p>
+          </div>
+          <Badge tone={analysis.requiresManualReview ? 'amber' : 'emerald'}>
+            {analysis.requiresManualReview
+              ? 'Manual verification recommended'
+              : 'AI flagged no extraction issue'}
+          </Badge>
+        </div>
+
+        <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+          {[
+            ['Report date', analysis.reportDetails.reportDate],
+            ['Laboratory', analysis.reportDetails.laboratoryName],
+            ['Specimen', analysis.reportDetails.specimenType],
+          ].map(([label, value]) => (
+            <div
+              key={label}
+              className="rounded-xl border border-zinc-200 bg-zinc-50 p-3"
+            >
+              <dt className="text-[11px] font-semibold text-zinc-500">
+                {label}
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-zinc-900">
+                {value || 'Not clearly stated in the report'}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        {analysis.reportDetails.otherObservations.length > 0 && (
+          <div className="mt-4">
+            <h4 className="text-xs font-bold text-zinc-800">
+              Other report observations
+            </h4>
+            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-zinc-700">
+              {analysis.reportDetails.otherObservations.map((observation, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-400" />
+                  <span>{observation}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {analysis.reportDetails.reviewNotes.length > 0 && (
+          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
+            <h4 className="text-xs font-bold text-amber-900">
+              Items needing a closer look
+            </h4>
+            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-amber-900">
+              {analysis.reportDetails.reviewNotes.map((note, i) => (
+                <li key={i}>• {note}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+
       {/* Plain-Language Summary */}
       <section
         id="summary"
-        className="print-avoid-break scroll-mt-20 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs print:rounded-xl print:border-zinc-300 print:p-4 print:shadow-none"
+        className="report-section print-avoid-break scroll-mt-20 p-6 print:p-4"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
@@ -401,7 +496,7 @@ export function AnalysisView({
       {analysis.mainHighlights.length > 0 && (
         <section
           id="highlights"
-          className="scroll-mt-20 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs print:rounded-xl print:border-zinc-300 print:p-4 print:shadow-none"
+          className="report-section scroll-mt-20 p-6 print:p-4"
         >
           <h3 className="text-base font-extrabold text-zinc-950">
             Main Highlights (High / Low / Key Values)
@@ -461,16 +556,21 @@ export function AnalysisView({
       {/* Detailed Diet Chart */}
       <section
         id="diet"
-        className="scroll-mt-20 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs print:rounded-xl print:border-zinc-300 print:p-4 print:shadow-none"
+        className="report-section scroll-mt-20 p-6 print:p-4"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
             <Utensils className="h-4 w-4" />
           </div>
           <h3 className="text-base font-extrabold text-zinc-950">
-            Recommended Daily Diet Chart
+            General Daily Diet Ideas
           </h3>
         </div>
+        <p className="mt-2 text-xs leading-relaxed text-zinc-600">
+          These are general food ideas, not a medical diet prescription. Check
+          allergies, existing conditions, pregnancy, and clinician-advised
+          dietary restrictions before following them.
+        </p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5 print:mt-3 print:grid-cols-3 print:gap-2.5">
           {[
@@ -530,7 +630,7 @@ export function AnalysisView({
       {/* Detailed Follow-Up & Action Plan */}
       <section
         id="followup"
-        className="scroll-mt-20 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs print:rounded-xl print:border-zinc-300 print:p-4 print:shadow-none"
+        className="report-section scroll-mt-20 p-6 print:p-4"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
@@ -609,7 +709,7 @@ export function AnalysisView({
       {analysis.findings.length > 0 && (
         <section
           id="findings"
-          className="scroll-mt-20 rounded-2xl border border-zinc-200 bg-white shadow-2xs print:rounded-xl print:border-zinc-300 print:shadow-none"
+          className="report-section scroll-mt-20 print:shadow-none"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 p-5 print:px-4 print:py-3">
             <h3 className="text-base font-extrabold text-zinc-950">
@@ -657,7 +757,8 @@ export function AnalysisView({
           <div className="divide-y divide-zinc-200">
             {visibleFindings.length === 0 ? (
               <p className="p-6 text-center text-xs text-zinc-500">
-                All recorded values are within normal range.
+                No results match this filter. Check the full list and compare
+                every extracted value with the original report.
               </p>
             ) : (
               visibleFindings.map((f, idx) => {

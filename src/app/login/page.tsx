@@ -61,9 +61,9 @@ export default function DoctorHospitalLoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen bg-[#FAFAFA] text-zinc-950 lg:grid-cols-12">
+    <div className="app-shell grid min-h-screen text-zinc-950 lg:grid-cols-12">
       {/* Left Clinical Showcase Panel */}
-      <div className="hidden flex-col justify-between border-r border-zinc-200 bg-white p-10 lg:col-span-5 lg:flex xl:p-14">
+      <div className="hidden flex-col justify-between border-r border-zinc-200/80 bg-white/80 p-10 backdrop-blur-xl lg:col-span-5 lg:flex xl:p-14">
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
@@ -326,31 +326,6 @@ export default function DoctorHospitalLoginPage() {
               </Button>
             </form>
 
-            {mode === 'login' && (
-              <div className="mt-5 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 text-xs">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-bold text-zinc-950">
-                      Demo Clinic Account
-                    </p>
-                    <p className="mt-0.5 font-mono text-[11px] text-zinc-600">
-                      clinic@carereport.ai / Clinic@12345
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setEmail('clinic@carereport.ai');
-                      setPassword('Clinic@12345');
-                    }}
-                  >
-                    Auto-fill
-                  </Button>
-                </div>
-              </div>
-            )}
           </Card>
         </div>
       </div>

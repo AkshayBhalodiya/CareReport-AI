@@ -4,21 +4,37 @@ import {
   signSessionToken,
 } from '@/lib/auth';
 import { db, verifyPassword } from '@/lib/store';
+import { checkRateLimit } from '@/lib/rate-limit';
+import { z } from 'zod';
+
+const loginSchema = z.object({
+  email: z.string().trim().email().max(254),
+  password: z.string().min(1).max(128),
+});
 
 export async function POST(req: Request) {
   try {
-    const { email, password } = (await req.json()) as {
-      email?: string;
-      password?: string;
-    };
-    if (!email || !password) {
+    const rateLimit = await checkRateLimit(req, 'login', 10, 15 * 60 * 1000);
+    if (!rateLimit.allowed) {
       return NextResponse.json(
-        { error: 'Email and password are required.' },
+        { error: 'Too many sign-in attempts. Please try again later.' },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+        },
+      );
+    }
+
+    const parsed = loginSchema.safeParse(await req.json());
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Enter a valid email address and password.' },
         { status: 400 },
       );
     }
 
-    const staff = db.findStaffByEmail(email);
+    const { email, password } = parsed.data;
+    const staff = await db.findStaffByEmail(email);
     if (!staff || !verifyPassword(password, staff.passwordHash)) {
       return NextResponse.json(
         { error: 'Invalid clinic/doctor email or password.' },

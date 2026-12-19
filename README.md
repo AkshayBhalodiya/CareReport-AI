@@ -14,9 +14,29 @@ A clean, standalone Next.js App Router platform designed for two seamless flows:
 
 ```bash
 npm install
-cp .env.example .env.local
-# Add your GEMINI_API_KEY in .env.local
+Copy-Item .env.example .env.local
+# Set GEMINI_API_KEY, MONGODB_URI, and a long random SESSION_SECRET in .env.local
 npm run dev
 ```
 
 Open `http://localhost:3001`.
+
+The app creates the required MongoDB indexes when it first connects. The database
+name defaults to `carereport`; override it with `MONGODB_DB` if needed. Never
+commit `.env.local` or share a MongoDB connection string.
+
+If you have data in the old local `data/store.json`, back it up and import it
+once into the configured MongoDB database with:
+
+```bash
+npm run db:import-json
+```
+
+The import is idempotent by record ID and does not overwrite existing MongoDB
+records. The local JSON file is not deleted. The built-in demo clinic and any
+records attached to that demo account are intentionally skipped.
+
+For production, set `SESSION_SECRET` to a strong random secret. Public clinic
+registration is disabled unless `ALLOW_PUBLIC_REGISTRATION=true` is explicitly
+configured. Rotate any Gemini API key that has been exposed and update the
+server-side `GEMINI_API_KEY` value.

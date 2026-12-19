@@ -55,8 +55,17 @@ export interface FollowUpPlan {
   warningSigns: string[];
 }
 
+export interface ReportDetails {
+  reportDate: string;
+  laboratoryName: string;
+  specimenType: string;
+  otherObservations: string[];
+  reviewNotes: string[];
+}
+
 export interface ReportAnalysisResult {
   reportType: string;
+  reportDetails: ReportDetails;
   language: SupportedLanguage;
   reportSummary: string;
   mainHighlights: MainHighlight[];

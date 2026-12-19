@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { getAuthenticatedStaff } from '@/lib/auth';
 import { analyzeMedicalReportWithGemini } from '@/lib/gemini';
 import { db } from '@/lib/store';
-import { SupportedLanguage } from '@/lib/types';
+import { checkRateLimit } from '@/lib/rate-limit';
+import { z } from 'zod';
 
 const ALLOWED_TYPES = new Set([
   'application/pdf',
@@ -10,29 +11,104 @@ const ALLOWED_TYPES = new Set([
   'image/png',
 ]);
 const MAX_SIZE_BYTES = 15 * 1024 * 1024;
+const contextSchema = z.object({
+  language: z.enum(['en', 'hi', 'gu']).default('en'),
+  dietPreference: z.string().trim().max(120).optional(),
+  age: z
+    .string()
+    .trim()
+    .regex(/^\d{1,3}$/)
+    .refine((value) => Number(value) <= 130)
+    .optional(),
+  healthFocus: z.string().trim().max(500).optional(),
+});
+
+function detectMimeType(buffer: Buffer): string | undefined {
+  if (buffer.subarray(0, 5).toString('ascii') === '%PDF-') {
+    return 'application/pdf';
+  }
+  if (
+    buffer.length >= 8 &&
+    buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+  ) {
+    return 'image/png';
+  }
+  if (
+    buffer.length >= 3 &&
+    buffer[0] === 0xff &&
+    buffer[1] === 0xd8 &&
+    buffer[2] === 0xff
+  ) {
+    return 'image/jpeg';
+  }
+  return undefined;
+}
 
 export async function POST(req: Request) {
   try {
+    const rateLimit = await checkRateLimit(
+      req,
+      'analyze',
+      10,
+      15 * 60 * 1000,
+    );
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many report analyses. Please try again later.' },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+        },
+      );
+    }
+
+    const contentLength = Number(req.headers.get('content-length') || 0);
+    if (contentLength > MAX_SIZE_BYTES + 1024 * 1024) {
+      return NextResponse.json(
+        { error: 'Request must be under 16 MB.' },
+        { status: 413 },
+      );
+    }
+
     const formData = await req.formData();
     const file = formData.get('file');
-    const languageRaw = String(formData.get('language') || 'en');
-    const patientId = formData.get('patientId')
-      ? String(formData.get('patientId'))
-      : undefined;
-    const dietPreference = formData.get('dietPreference')
-      ? String(formData.get('dietPreference'))
-      : undefined;
-    const age = formData.get('age') ? String(formData.get('age')) : undefined;
-    const healthFocus = formData.get('healthFocus')
-      ? String(formData.get('healthFocus'))
-      : undefined;
+    const context = contextSchema.safeParse({
+      language: formData.get('language') || 'en',
+      dietPreference: formData.get('dietPreference') || undefined,
+      age: formData.get('age') || undefined,
+      healthFocus: formData.get('healthFocus') || undefined,
+    });
+    const patientIdRaw = formData.get('patientId');
 
-    const language: SupportedLanguage =
-      languageRaw === 'hi' || languageRaw === 'gu' ? languageRaw : 'en';
+    if (!context.success) {
+      return NextResponse.json(
+        { error: 'Invalid language or patient context.' },
+        { status: 400 },
+      );
+    }
+    const { language, dietPreference, age, healthFocus } = context.data;
+    if (
+      patientIdRaw !== null &&
+      (typeof patientIdRaw !== 'string' || patientIdRaw.length > 100)
+    ) {
+      return NextResponse.json(
+        { error: 'Invalid patient selection.' },
+        { status: 400 },
+      );
+    }
+    const patientId =
+      typeof patientIdRaw === 'string' ? patientIdRaw || undefined : undefined;
 
     if (!(file instanceof File)) {
       return NextResponse.json(
         { error: 'Please upload a PDF, JPG, or PNG report file.' },
+        { status: 400 },
+      );
+    }
+
+    if (file.name.length > 255) {
+      return NextResponse.json(
+        { error: 'File name must be 255 characters or fewer.' },
         { status: 400 },
       );
     }
@@ -59,7 +135,7 @@ export async function POST(req: Request) {
           { status: 401 },
         );
       }
-      const patient = db.findPatient(staff.id, patientId);
+      const patient = await db.findPatient(staff.id, patientId);
       if (!patient) {
         return NextResponse.json(
           { error: 'Patient not found.' },
@@ -69,9 +145,17 @@ export async function POST(req: Request) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    const detectedMimeType = detectMimeType(buffer);
+    if (!detectedMimeType || detectedMimeType !== file.type) {
+      return NextResponse.json(
+        { error: 'File contents do not match a supported PDF, JPG, or PNG report.' },
+        { status: 400 },
+      );
+    }
+
     const analysis = await analyzeMedicalReportWithGemini({
       fileBuffer: buffer,
-      mimeType: file.type,
+      mimeType: detectedMimeType,
       fileName: file.name,
       language,
       patientContext:
@@ -82,7 +166,7 @@ export async function POST(req: Request) {
 
     let storedReportId: string | null = null;
     if (staff && patientId) {
-      const saved = db.createReport({
+      const saved = await db.createReport({
         staffId: staff.id,
         patientId,
         fileName: file.name,

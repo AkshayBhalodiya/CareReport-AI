@@ -10,9 +10,11 @@ import {
   FileText,
   HeartPulse,
   LogOut,
+  Pencil,
   Plus,
   Search,
   Sparkles,
+  Trash2,
   UploadCloud,
   UserPlus,
   Users,
@@ -59,8 +61,14 @@ export default function DoctorHospitalPortalPage() {
   const [newAge, setNewAge] = useState('');
   const [newGender, setNewGender] = useState('');
   const [newPhone, setNewPhone] = useState('');
+  const [editingPatient, setEditingPatient] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editAge, setEditAge] = useState('');
+  const [editGender, setEditGender] = useState('');
+  const [editPhone, setEditPhone] = useState('');
 
   const [reports, setReports] = useState<StoredReport[]>([]);
+  const [reportSearch, setReportSearch] = useState('');
   const [selectedReport, setSelectedReport] = useState<StoredReport | null>(
     null,
   );
@@ -78,29 +86,35 @@ export default function DoctorHospitalPortalPage() {
     const res = await fetch(
       `/api/patients${q ? `?search=${encodeURIComponent(q)}` : ''}`,
     );
-    if (res.ok) {
-      const data = await res.json();
-      setPatients(data.patients || []);
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Could not load patients.');
+      return;
     }
+    setPatients(data.patients || []);
   };
 
   const loadReports = async (patientId: string) => {
     const res = await fetch(
       `/api/reports?patientId=${encodeURIComponent(patientId)}`,
     );
-    if (res.ok) {
-      const data = await res.json();
-      const list: StoredReport[] = data.reports || [];
-      setReports(list);
-      setSelectedReport(list[0] || null);
-      setDoctorNotes(list[0]?.doctorNotes || '');
-      setNotesSaved(false);
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Could not load report history.');
+      return;
     }
+    const list: StoredReport[] = data.reports || [];
+    setReportSearch('');
+    setReports(list);
+    setSelectedReport(list[0] || null);
+    setDoctorNotes(list[0]?.doctorNotes || '');
+    setNotesSaved(false);
   };
 
   useEffect(() => {
-    fetch('/api/auth/me')
-      .then(async (res) => {
+    const checkSession = async () => {
+      try {
+        const res = await fetch('/api/auth/me');
         if (!res.ok) {
           router.push('/login');
           return;
@@ -108,8 +122,13 @@ export default function DoctorHospitalPortalPage() {
         const data = await res.json();
         setStaff(data.staff);
         await loadPatients();
-      })
-      .finally(() => setAuthChecking(false));
+      } catch {
+        setError('Could not connect to the server. Please try again.');
+      } finally {
+        setAuthChecking(false);
+      }
+    };
+    void checkSession();
   }, [router]);
 
   const handleSelectPatient = async (p: PatientRecord) => {
@@ -144,6 +163,62 @@ export default function DoctorHospitalPortalPage() {
     setShowAddPatient(false);
     await loadPatients(search);
     await handleSelectPatient(data.patient);
+  };
+
+  const openPatientEditor = () => {
+    if (!selectedPatient) return;
+    setEditName(selectedPatient.fullName);
+    setEditAge(selectedPatient.age ? String(selectedPatient.age) : '');
+    setEditGender(selectedPatient.gender || '');
+    setEditPhone(selectedPatient.phone || '');
+    setEditingPatient(true);
+  };
+
+  const handleUpdatePatient = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedPatient) return;
+    setError(null);
+    const res = await fetch('/api/patients', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        patientId: selectedPatient.id,
+        fullName: editName,
+        age: editAge ? Number(editAge) : undefined,
+        gender: editGender || undefined,
+        phone: editPhone || undefined,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Could not update patient.');
+      return;
+    }
+    setSelectedPatient(data.patient);
+    setEditingPatient(false);
+    await loadPatients(search);
+  };
+
+  const handleDeletePatient = async () => {
+    if (!selectedPatient) return;
+    if (!window.confirm(`Delete ${selectedPatient.fullName} and all their reports?`)) {
+      return;
+    }
+    setError(null);
+    const res = await fetch('/api/patients', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ patientId: selectedPatient.id }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Could not delete patient.');
+      return;
+    }
+    setSelectedPatient(null);
+    setReports([]);
+    setSelectedReport(null);
+    await loadPatients(search);
   };
 
   const handleUploadForPatient = async () => {
@@ -186,13 +261,37 @@ export default function DoctorHospitalPortalPage() {
           doctorNotes,
         }),
       });
-      if (res.ok && selectedPatient) {
-        await loadReports(selectedPatient.id);
-        setNotesSaved(true);
-        setTimeout(() => setNotesSaved(false), 3000);
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Could not save clinical notes.');
+        return;
       }
+      if (selectedPatient) {
+        await loadReports(selectedPatient.id);
+      }
+      setNotesSaved(true);
+      setTimeout(() => setNotesSaved(false), 3000);
     } finally {
       setSavingNotes(false);
+    }
+  };
+
+  const handleDeleteReport = async () => {
+    if (!selectedReport) return;
+    if (!window.confirm(`Delete report "${selectedReport.fileName}"?`)) return;
+    setError(null);
+    const res = await fetch('/api/reports', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reportId: selectedReport.id }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Could not delete report.');
+      return;
+    }
+    if (selectedPatient) {
+      await loadReports(selectedPatient.id);
     }
   };
 
@@ -213,11 +312,11 @@ export default function DoctorHospitalPortalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-zinc-950">
-      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-[#FAFAFA]/90 backdrop-blur-md print:hidden">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+    <div className="app-shell min-h-screen text-zinc-950">
+      <header className="sticky top-0 z-20 border-b border-white/70 bg-[#F7F9F8]/82 backdrop-blur-xl print:hidden">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#087A5B] text-white shadow-[0_8px_20px_-10px_rgba(8,122,91,0.8)]">
               <HeartPulse className="h-5 w-5" />
             </div>
             <div>
@@ -461,11 +560,88 @@ export default function DoctorHospitalPortalPage() {
                     </p>
                   </div>
                 </div>
-                <Badge tone="neutral" className="font-mono">
-                  {reports.length}{' '}
-                  {reports.length === 1 ? 'Report' : 'Reports'}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge tone="neutral" className="font-mono">
+                    {reports.length}{' '}
+                    {reports.length === 1 ? 'Report' : 'Reports'}
+                  </Badge>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={openPatientEditor}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="danger"
+                    size="sm"
+                    onClick={handleDeletePatient}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete
+                  </Button>
+                </div>
               </Card>
+
+              {editingPatient && (
+                <Card className="p-5 print:hidden">
+                  <form onSubmit={handleUpdatePatient} className="space-y-3">
+                    <h3 className="text-sm font-bold text-zinc-950">
+                      Edit Patient Details
+                    </h3>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <input
+                        required
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        placeholder="Full name"
+                        className="rounded-lg border border-zinc-200 px-3 py-2 text-xs outline-none focus:border-emerald-600"
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        max="130"
+                        value={editAge}
+                        onChange={(e) => setEditAge(e.target.value)}
+                        placeholder="Age"
+                        className="rounded-lg border border-zinc-200 px-3 py-2 text-xs outline-none focus:border-emerald-600"
+                      />
+                      <select
+                        value={editGender}
+                        onChange={(e) => setEditGender(e.target.value)}
+                        className="rounded-lg border border-zinc-200 px-3 py-2 text-xs outline-none focus:border-emerald-600"
+                      >
+                        <option value="">Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                      <input
+                        value={editPhone}
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        placeholder="Phone number"
+                        className="rounded-lg border border-zinc-200 px-3 py-2 text-xs outline-none focus:border-emerald-600"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button type="submit" variant="accent" size="sm">
+                        Save Changes
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setEditingPatient(false)}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </form>
+                </Card>
+              )}
 
               {/* Upload Report for Selected Patient */}
               <Card className="p-5 print:hidden">
@@ -619,8 +795,24 @@ export default function DoctorHospitalPortalPage() {
 
               {/* Patient Report History */}
               {reports.length > 0 && (
-                <div className="flex flex-wrap gap-2 print:hidden">
-                  {reports.map((rep) => {
+                <div className="space-y-2 print:hidden">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+                    <input
+                      value={reportSearch}
+                      onChange={(e) => setReportSearch(e.target.value)}
+                      placeholder="Filter reports by file name..."
+                      className="w-full rounded-xl border border-zinc-200 bg-white py-2 pr-3 pl-8 text-xs text-zinc-950 outline-none focus:border-emerald-600"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                  {reports
+                    .filter((rep) =>
+                      rep.fileName
+                        .toLowerCase()
+                        .includes(reportSearch.trim().toLowerCase()),
+                    )
+                    .map((rep) => {
                     const active = selectedReport?.id === rep.id;
                     return (
                       <button
@@ -645,6 +837,7 @@ export default function DoctorHospitalPortalPage() {
                       </button>
                     );
                   })}
+                  </div>
                 </div>
               )}
 
@@ -660,12 +853,24 @@ export default function DoctorHospitalPortalPage() {
                         <ClipboardEdit className="h-3.5 w-3.5 text-emerald-600" />
                         Doctor / Hospital Clinical Notes
                       </label>
-                      {notesSaved && (
-                        <Badge tone="emerald" className="print:hidden">
-                          <Check className="h-3 w-3" />
-                          Saved
-                        </Badge>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {notesSaved && (
+                          <Badge tone="emerald" className="print:hidden">
+                            <Check className="h-3 w-3" />
+                            Saved
+                          </Badge>
+                        )}
+                        <Button
+                          type="button"
+                          variant="danger"
+                          size="sm"
+                          onClick={handleDeleteReport}
+                          className="print:hidden"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete Report
+                        </Button>
+                      </div>
                     </div>
                     <textarea
                       id="doctor-notes"

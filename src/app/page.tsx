@@ -21,7 +21,6 @@ import {
   Sparkles,
   Stethoscope,
   UploadCloud,
-  Utensils,
   X,
 } from 'lucide-react';
 import { AnalysisView } from '@/components/AnalysisView';
@@ -37,6 +36,13 @@ const LOADING_STEPS = [
 
 const SAMPLE_ANALYSIS: ReportAnalysisResult = {
   reportType: 'Lipid Profile & CBC (Sample)',
+  reportDetails: {
+    reportDate: 'Not specified in sample',
+    laboratoryName: 'Sample data',
+    specimenType: 'Blood',
+    otherObservations: [],
+    reviewNotes: [],
+  },
   language: 'en',
   reportSummary:
     'This sample report checks your blood cholesterol levels and basic blood counts. Your Hemoglobin (13.8 g/dL) and Fasting Blood Sugar (94 mg/dL) are comfortably within the normal healthy range.\n\nYour LDL ("bad") Cholesterol is mildly elevated at 148 mg/dL, and Vitamin D is slightly low at 22 ng/mL. With simple daily dietary adjustments, morning sunlight, and regular walking, these numbers are often easy to improve before your next checkup.',
@@ -229,79 +235,106 @@ export default function WalkInAnalyzerPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAFAFA] text-zinc-950">
+    <div className="landing-shell flex min-h-screen flex-col text-zinc-950">
       {/* Minimal Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-[#FAFAFA]/90 backdrop-blur-md print:hidden">
+      <header className="sticky top-0 z-30 border-b border-[#e9e7df] bg-[#fbfaf7]/90 backdrop-blur-xl print:hidden">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#17483B] text-white">
               <HeartPulse className="h-5 w-5" />
             </div>
-            <span className="text-sm font-extrabold tracking-tight text-zinc-950">
-              CareReport
-            </span>
-            <Badge tone="emerald">AI</Badge>
+            <div className="leading-none">
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-extrabold tracking-tight text-zinc-950">
+                  CareReport
+                </span>
+                <Badge tone="emerald" className="px-1.5 py-0 text-[9px]">
+                  AI
+                </Badge>
+              </div>
+            </div>
           </Link>
 
           <div className="flex items-center gap-3">
-            <span className="hidden text-xs font-medium text-zinc-500 sm:inline">
-              No login required for walk-ins
-            </span>
+            <div className="hidden items-center gap-2 text-xs font-semibold text-zinc-500 md:flex">
+              <span className="status-dot h-2 w-2 rounded-full bg-emerald-500" />
+              No login required
+            </div>
             <Link href="/login">
               <Button variant="secondary" size="sm">
-                <Stethoscope className="h-3.5 w-3.5 text-emerald-600" />
-                Doctor / Hospital Portal
+                <Stethoscope className="h-3.5 w-3.5 text-[#087A5B]" />
+                <span className="hidden sm:inline">Doctor Portal</span>
+                <span className="sm:hidden">Portal</span>
               </Button>
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-16">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-7">
         {!result ? (
-          <div className="space-y-20">
-            {/* Hero + Centered AI Command Box */}
-            <section className="mx-auto max-w-3xl space-y-8">
+          <div className="space-y-16 sm:space-y-20">
+            <section className="mx-auto max-w-4xl space-y-6">
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="text-center"
+                transition={{ duration: 0.38 }}
+                className="relative overflow-hidden rounded-[28px] bg-[#17483B] px-6 py-7 text-center text-white shadow-[0_26px_60px_-40px_rgba(23,72,59,0.72)] sm:px-10 sm:py-8"
               >
-                <h1 className="text-4xl font-extrabold leading-[1.1] tracking-[-0.03em] text-zinc-950 sm:text-5xl">
-                  Your medical report,{' '}
-                  <span className="text-emerald-600">explained clearly.</span>
-                </h1>
-                <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-                  Upload any blood test, lipid panel, or thyroid PDF or photo.
-                  Get an instant summary, diet chart, and follow-up plan in
-                  English, हिन्दी, or ગુજરાતી.
-                </p>
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
-                  {[
-                    'CBC',
-                    'Lipid Profile',
-                    'Thyroid (TSH)',
-                    'HbA1c / Sugar',
-                    'Liver & Kidney',
-                  ].map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-zinc-600"
-                    >
-                      {tag}
+                <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
+                <div className="pointer-events-none absolute -right-2 -top-12 h-44 w-44 rounded-full border border-white/10" />
+                <div className="relative mx-auto max-w-3xl">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-50">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    A clearer way to read your lab results
+                  </div>
+                  <h1 className="display-title mt-4 text-[34px] font-bold leading-[1.08] text-white sm:text-[44px]">
+                    Your lab report,
+                    <span className="block text-[#B9E6D0]">
+                      in plain language.
                     </span>
-                  ))}
+                  </h1>
+                  <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-emerald-50/80 sm:text-base">
+                    Get the key numbers, what they may mean, and helpful next
+                    steps—in English, Hindi, or Gujarati.
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    {['CBC', 'Thyroid', 'Cholesterol', 'Blood sugar'].map(
+                      (tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[11px] font-medium text-white/85"
+                        >
+                          {tag}
+                        </span>
+                      ),
+                    )}
+                  </div>
                 </div>
               </motion.div>
 
-              {/* Centered AI Command Surface */}
+              {/* Report Upload */}
               <motion.div
+                id="upload-workspace"
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.06 }}
-                className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-[0_14px_40px_-14px_rgba(0,0,0,0.08)] sm:p-6"
+                transition={{ duration: 0.38, delay: 0.06 }}
+                className="relative"
               >
+                <div className="rounded-[22px] border border-[#e8e5dc] bg-white p-4 shadow-[0_18px_55px_-42px_rgba(36,48,41,0.34)] sm:p-6">
+                  <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.13em] text-[#668276]">
+                        Start here
+                      </p>
+                      <h2 className="mt-1 text-lg font-bold tracking-tight text-zinc-950">
+                        Add your lab report
+                      </h2>
+                    </div>
+                    <span className="rounded-full bg-[#f2f5f1] px-3 py-1.5 text-[11px] font-semibold text-[#547062]">
+                      PDF · JPG · PNG, up to 15 MB
+                    </span>
+                  </div>
                 {/* Top Toolbar: Language Pills + Personalize Toggle */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
                   <div className="inline-flex rounded-xl border border-zinc-200 bg-zinc-100/80 p-1">
@@ -433,19 +466,19 @@ export default function WalkInAnalyzerPage() {
                   }}
                   onDragLeave={() => setDragging(false)}
                   onDrop={handleDrop}
-                  className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-6 py-11 text-center transition-all ${
+                  className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-9 text-center transition-all ${
                     dragging
                       ? 'border-emerald-500 bg-emerald-50/70'
                       : file
                         ? 'border-emerald-400 bg-emerald-50/40'
-                        : 'border-zinc-300 bg-zinc-50/70 hover:border-zinc-400 hover:bg-zinc-50'
+                        : 'border-[#d9ded5] bg-[#fafbf8] hover:border-[#9bb4a4] hover:bg-[#f5f8f3]'
                   }`}
                 >
                   <div
                     className={`flex h-12 w-12 items-center justify-center rounded-xl border transition-colors ${
                       file
                         ? 'border-emerald-200 bg-emerald-100 text-emerald-700'
-                        : 'border-zinc-200 bg-white text-zinc-700 shadow-2xs'
+                        : 'border-[#d8e6dc] bg-[#edf5ef] text-[#35644e]'
                     }`}
                   >
                     {file ? (
@@ -498,7 +531,18 @@ export default function WalkInAnalyzerPage() {
                     role="alert"
                     className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
                   >
-                    {error}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span>{error}</span>
+                      {file && !loading && (
+                        <button
+                          type="button"
+                          onClick={handleAnalyze}
+                          className="rounded-lg border border-red-200 bg-white px-2.5 py-1.5 font-bold text-red-700 hover:bg-red-100"
+                        >
+                          Try Again
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -570,11 +614,12 @@ export default function WalkInAnalyzerPage() {
                     )}
                   </Button>
                 </div>
+                </div>
               </motion.div>
             </section>
 
             {/* Full-Width Interactive Product Showcase */}
-            <section className="mx-auto max-w-5xl space-y-6">
+            <section id="sample-preview" className="mx-auto max-w-5xl space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <h2 className="text-2xl font-extrabold tracking-tight text-zinc-950">

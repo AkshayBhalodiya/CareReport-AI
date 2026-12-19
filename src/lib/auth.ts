@@ -5,18 +5,19 @@ import { StaffAccount } from './types';
 
 const COOKIE_NAME = 'carereport_session';
 
-function getSecret(): string {
-  return (
-    process.env.SESSION_SECRET ||
-    'dev_only_care_report_secret_change_in_production'
-  );
+export function getSessionSecret(): string {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret && process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET must be configured in production.');
+  }
+  return secret || 'dev_only_care_report_secret_change_in_production';
 }
 
 export function signSessionToken(staffId: string): string {
   const exp = Date.now() + 7 * 24 * 60 * 60 * 1000;
   const payload = `${staffId}.${exp}`;
   const sig = crypto
-    .createHmac('sha256', getSecret())
+    .createHmac('sha256', getSessionSecret())
     .update(payload)
     .digest('hex');
   return `${payload}.${sig}`;
@@ -30,7 +31,7 @@ export function verifySessionToken(token: string): string | null {
   if (!staffId || Number.isNaN(exp) || Date.now() > exp) return null;
 
   const expected = crypto
-    .createHmac('sha256', getSecret())
+    .createHmac('sha256', getSessionSecret())
     .update(`${staffId}.${expStr}`)
     .digest('hex');
 
@@ -52,7 +53,7 @@ export async function getAuthenticatedStaff(): Promise<Omit<
   const staffId = verifySessionToken(token);
   if (!staffId) return null;
 
-  const staff = db.findStaffById(staffId);
+  const staff = await db.findStaffById(staffId);
   if (!staff) return null;
 
   return {
@@ -71,6 +72,7 @@ export function getSessionCookieConfig(token: string) {
     value: token,
     httpOnly: true,
     sameSite: 'lax' as const,
+    secure: process.env.NODE_ENV === 'production',
     path: '/',
     maxAge: 7 * 24 * 60 * 60,
   };
@@ -82,6 +84,7 @@ export function getClearSessionCookieConfig() {
     value: '',
     httpOnly: true,
     sameSite: 'lax' as const,
+    secure: process.env.NODE_ENV === 'production',
     path: '/',
     maxAge: 0,
   };
