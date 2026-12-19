@@ -343,7 +343,7 @@ export default function DoctorHospitalPortalPage() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12">
+      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12 print:block">
         {/* Left Sidebar: Patient Directory */}
         <aside className="space-y-4 lg:col-span-4 print:hidden">
           <Card className="p-4">
@@ -511,7 +511,7 @@ export default function DoctorHospitalPortalPage() {
         </aside>
 
         {/* Right Workspace */}
-        <section className="space-y-6 lg:col-span-8">
+        <section className="space-y-6 lg:col-span-8 print:block print:space-y-4">
           {!selectedPatient ? (
             <Card className="p-12 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 text-emerald-600">
@@ -844,7 +844,7 @@ export default function DoctorHospitalPortalPage() {
               {selectedReport ? (
                 <>
                   {/* Doctor Clinical Notes */}
-                  <Card className="print-avoid-break p-5 print:rounded-xl print:border-zinc-300 print:p-4 print:shadow-none">
+                  <Card className="print:hidden p-5">
                     <div className="flex items-center justify-between gap-2">
                       <label
                         htmlFor="doctor-notes"
@@ -896,6 +896,7 @@ export default function DoctorHospitalPortalPage() {
                     fileName={selectedReport.fileName}
                     analysis={selectedReport.analysis}
                     patientName={selectedPatient.fullName}
+                    doctorNotes={doctorNotes}
                   />
                 </>
               ) : (

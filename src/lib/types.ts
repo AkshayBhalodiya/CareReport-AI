@@ -28,6 +28,8 @@ export interface LabFinding {
   referenceRange: string;
   status: 'within_range' | 'outside_range' | 'borderline' | 'unknown';
   explanation: string;
+  testPurpose?: string;
+  clinicianQuestion?: string;
 }
 
 export interface MainHighlight {

@@ -87,6 +87,10 @@ const SAMPLE_ANALYSIS: ReportAnalysisResult = {
       status: 'outside_range',
       explanation:
         'Elevated LDL cholesterol; focus on soluble fiber and healthy fats.',
+      testPurpose:
+        'LDL cholesterol is measured as part of a lipid profile to assess blood cholesterol levels.',
+      clinicianQuestion:
+        'How should this result be interpreted alongside my personal health history?',
     },
     {
       parameter: 'Vitamin D (25-OH)',
@@ -95,6 +99,10 @@ const SAMPLE_ANALYSIS: ReportAnalysisResult = {
       referenceRange: '30 - 100 ng/mL',
       status: 'borderline',
       explanation: 'Mildly insufficient Vitamin D level.',
+      testPurpose:
+        'This test measures the circulating 25-hydroxy vitamin D level in blood.',
+      clinicianQuestion:
+        'Does this result need follow-up based on my symptoms or health history?',
     },
     {
       parameter: 'Hemoglobin (Hb)',
@@ -103,6 +111,10 @@ const SAMPLE_ANALYSIS: ReportAnalysisResult = {
       referenceRange: '13.0 - 17.0 g/dL',
       status: 'within_range',
       explanation: 'Within healthy reference range.',
+      testPurpose:
+        'Hemoglobin is the oxygen-carrying protein measured in red blood cells.',
+      clinicianQuestion:
+        'Does this value need interpretation alongside my other blood count results?',
     },
     {
       parameter: 'Fasting Blood Glucose',
@@ -111,6 +123,10 @@ const SAMPLE_ANALYSIS: ReportAnalysisResult = {
       referenceRange: '70 - 99 mg/dL',
       status: 'within_range',
       explanation: 'Normal fasting glucose.',
+      testPurpose:
+        'Fasting glucose measures blood sugar after a period without food.',
+      clinicianQuestion:
+        'How does this fasting result fit with my overall blood sugar screening?',
     },
   ],
   dietChart: {
@@ -274,41 +290,97 @@ export default function WalkInAnalyzerPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-7">
         {!result ? (
           <div className="space-y-16 sm:space-y-20">
-            <section className="mx-auto max-w-4xl space-y-6">
+            <section className="mx-auto max-w-6xl space-y-6">
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.38 }}
-                className="relative overflow-hidden rounded-[28px] bg-[#17483B] px-6 py-7 text-center text-white shadow-[0_26px_60px_-40px_rgba(23,72,59,0.72)] sm:px-10 sm:py-8"
+                className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#143f34_0%,#1d5845_100%)] px-6 py-7 text-white shadow-[0_26px_60px_-40px_rgba(23,72,59,0.72)] sm:px-10 sm:py-9"
               >
-                <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
-                <div className="pointer-events-none absolute -right-2 -top-12 h-44 w-44 rounded-full border border-white/10" />
-                <div className="relative mx-auto max-w-3xl">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-50">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    A clearer way to read your lab results
-                  </div>
-                  <h1 className="display-title mt-4 text-[34px] font-bold leading-[1.08] text-white sm:text-[44px]">
-                    Your lab report,
-                    <span className="block text-[#B9E6D0]">
-                      in plain language.
-                    </span>
-                  </h1>
-                  <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-emerald-50/80 sm:text-base">
-                    Get the key numbers, what they may mean, and helpful next
-                    steps—in English, Hindi, or Gujarati.
-                  </p>
-                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                    {['CBC', 'Thyroid', 'Cholesterol', 'Blood sugar'].map(
-                      (tag) => (
+                <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border border-white/[0.07]" />
+                <div className="pointer-events-none absolute -right-2 -top-16 h-56 w-56 rounded-full border border-white/[0.07]" />
+                <div className="relative grid items-center gap-8 md:grid-cols-[1.05fr_0.95fr] md:gap-10">
+                  <div className="text-center md:text-left">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-50">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      A clearer way to read your lab results
+                    </div>
+                    <h1 className="display-title mt-4 text-[34px] font-bold leading-[1.08] text-white sm:text-[44px]">
+                      Your lab report,
+                      <span className="block text-[#B9E6D0]">
+                        in plain language.
+                      </span>
+                    </h1>
+                    <p className="mt-3 text-sm leading-6 text-emerald-50/80 sm:text-base">
+                      Understand key numbers and possible next steps—in the
+                      language you&apos;re most comfortable with.
+                    </p>
+                    <div className="mt-5 flex flex-wrap justify-center gap-2 md:justify-start">
+                      {['English', 'હિન્દી', 'ગુજરાતી'].map((tag) => (
                         <span
                           key={tag}
                           className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[11px] font-medium text-white/85"
                         >
                           {tag}
                         </span>
-                      ),
-                    )}
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mx-auto w-full max-w-[390px] rounded-[20px] border border-white/60 bg-[#fbfaf7] p-4 text-left text-zinc-900 shadow-[0_18px_48px_-28px_rgba(0,0,0,0.55)] sm:p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e8f1e9] text-[#35644e]">
+                          <Activity className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-bold text-zinc-900">
+                            Lipid Profile
+                          </p>
+                          <p className="text-[10px] text-zinc-500">
+                            Example report insights
+                          </p>
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-[#edf4ed] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#35644e]">
+                        Sample
+                      </span>
+                    </div>
+                    <div className="my-4 h-px bg-[#e9e7df]" />
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-[11px] font-semibold text-zinc-800">
+                            LDL Cholesterol
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-zinc-500">
+                            Reference: &lt; 100 mg/dL
+                          </p>
+                        </div>
+                        <span className="rounded-lg bg-[#fff3e8] px-2.5 py-1.5 font-mono text-xs font-bold text-[#a75a24]">
+                          148 mg/dL
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-[11px] font-semibold text-zinc-800">
+                            Hemoglobin
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-zinc-500">
+                            Reference: 13–17 g/dL
+                          </p>
+                        </div>
+                        <span className="rounded-lg bg-[#edf5ef] px-2.5 py-1.5 font-mono text-xs font-bold text-[#35644e]">
+                          13.8 g/dL
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#f0f4ee] p-3">
+                      <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#47755e]" />
+                      <p className="text-[10px] leading-relaxed text-[#52675a]">
+                        Clear explanations, with your original values kept in
+                        view.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </motion.div>

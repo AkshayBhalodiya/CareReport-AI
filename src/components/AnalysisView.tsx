@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   AlertTriangle,
   CalendarClock,
@@ -28,16 +29,27 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ReportAnalysisResult } from '@/lib/types';
 
+const ReportPdfDownload = dynamic(() => import('./ReportPdfDownload'), {
+  ssr: false,
+  loading: () => (
+    <Button type="button" variant="primary" size="md" disabled>
+      Preparing PDF...
+    </Button>
+  ),
+});
+
 interface AnalysisViewProps {
   fileName: string;
   analysis: ReportAnalysisResult;
   patientName?: string;
+  doctorNotes?: string;
 }
 
 export function AnalysisView({
   fileName,
   analysis,
   patientName,
+  doctorNotes,
 }: AnalysisViewProps) {
   const [filter, setFilter] = useState<'all' | 'attention'>('all');
   const [labSearch, setLabSearch] = useState('');
@@ -162,35 +174,87 @@ export function AnalysisView({
     .split(/\n+/)
     .map((p) => p.trim())
     .filter(Boolean);
+  const hasAdditionalReportNotes =
+    analysis.reportDetails.otherObservations.length > 0 ||
+    analysis.reportDetails.reviewNotes.length > 0;
 
   return (
-    <div className="space-y-6 print:space-y-4">
+    <div className="analysis-report-content space-y-6 print:space-y-4">
       {/* Print-Only Clinical Letterhead */}
-      <div className="hidden print:flex print:items-start print:justify-between print:border-b-2 print:border-emerald-700 print:pb-3">
+      <div className="report-print-letterhead hidden print:block">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-700 text-white">
             <HeartPulse className="h-5 w-5" />
           </div>
           <div>
             <p className="text-base font-extrabold tracking-tight text-zinc-950">
-              CareReport AI — Patient Care &amp; Report Summary
+              CareReport AI
             </p>
-            <p className="text-[11px] text-zinc-600">
-              Report Type: <strong>{analysis.reportType}</strong> • Source:{' '}
-              {fileName}
+            <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+              Patient-friendly report summary
             </p>
           </div>
         </div>
-        <div className="text-right text-[11px] text-zinc-600">
-          {patientName && (
-            <p className="font-bold text-zinc-950">Patient: {patientName}</p>
-          )}
-          <p>
-            Language: {analysis.language.toUpperCase()} •{' '}
-            {new Date().toLocaleDateString()}
+        <div className="text-right">
+          <p className="text-lg font-extrabold text-zinc-950">
+            {analysis.reportType}
+          </p>
+          <p className="mt-0.5 text-[10px] text-zinc-500">
+            Generated {new Date().toLocaleDateString()} ·{' '}
+            {analysis.language.toUpperCase()}
           </p>
         </div>
-      </div>
+        <dl className="report-print-metadata">
+          {patientName && (
+            <div>
+              <dt>Patient</dt>
+              <dd>{patientName}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Report date</dt>
+            <dd>{analysis.reportDetails.reportDate || 'Not stated'}</dd>
+          </div>
+          <div>
+            <dt>Laboratory</dt>
+            <dd>{analysis.reportDetails.laboratoryName || 'Not stated'}</dd>
+          </div>
+          <div>
+            <dt>Specimen</dt>
+            <dd>{analysis.reportDetails.specimenType || 'Not stated'}</dd>
+          </div>
+          <div>
+            <dt>Source file</dt>
+            <dd>{fileName}</dd>
+          </div>
+          <div>
+            <dt>Findings extracted</dt>
+            <dd>{analysis.findings.length}</dd>
+          </div>
+        </dl>
+        {analysis.findings.length > 0 && (
+          <div className="report-print-counts">
+            <span>
+              <strong>{withinCount}</strong> Within range
+            </span>
+            <span>
+              <strong>{borderlineCount}</strong> Borderline
+            </span>
+            <span>
+              <strong>{outsideCount}</strong> Outside range
+            </span>
+            <span>
+              <strong>{unknownCount}</strong> Needs review
+            </span>
+          </div>
+        )}
+        {analysis.requiresManualReview && (
+          <p className="report-print-review">
+            Manual review recommended: compare extracted results with the
+            original laboratory report.
+          </p>
+        )}
+        </div>
 
       {/* Web Report Header & Quick Actions */}
       <Card className="p-5 sm:p-6 print:hidden">
@@ -255,13 +319,19 @@ export function AnalysisView({
             </Button>
             <Button
               type="button"
-              variant="primary"
+              variant="secondary"
               size="md"
               onClick={() => window.print()}
             >
               <Printer className="h-4 w-4" />
-              Print / Save PDF
+              Print
             </Button>
+            <ReportPdfDownload
+              fileName={fileName}
+              analysis={analysis}
+              patientName={patientName}
+              doctorNotes={doctorNotes}
+            />
           </div>
         </div>
 
@@ -381,7 +451,7 @@ export function AnalysisView({
       </Card>
 
       {analysis.requiresManualReview && (
-        <div className="print-avoid-break flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 print:rounded-xl print:p-3">
+        <div className="report-manual-review print-avoid-break flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 print:rounded-xl print:p-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
           <div>
             <p className="font-bold">
@@ -397,7 +467,9 @@ export function AnalysisView({
 
       <section
         id="report-details"
-        className="report-section scroll-mt-20 p-6 print:p-4"
+        className={`report-section report-details-section scroll-mt-20 p-6 print:p-4 ${
+          hasAdditionalReportNotes ? '' : 'print:hidden'
+        }`}
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -417,7 +489,7 @@ export function AnalysisView({
           </Badge>
         </div>
 
-        <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+        <dl className="mt-4 grid gap-3 sm:grid-cols-3 print:hidden">
           {[
             ['Report date', analysis.reportDetails.reportDate],
             ['Laboratory', analysis.reportDetails.laboratoryName],
@@ -470,7 +542,7 @@ export function AnalysisView({
       {/* Plain-Language Summary */}
       <section
         id="summary"
-        className="report-section print-avoid-break scroll-mt-20 p-6 print:p-4"
+        className="report-section report-summary-section print-avoid-break scroll-mt-20 p-6 print:p-4"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
@@ -496,7 +568,7 @@ export function AnalysisView({
       {analysis.mainHighlights.length > 0 && (
         <section
           id="highlights"
-          className="report-section scroll-mt-20 p-6 print:p-4"
+          className="report-section report-highlights-section scroll-mt-20 p-6 print:p-4"
         >
           <h3 className="text-base font-extrabold text-zinc-950">
             Main Highlights (High / Low / Key Values)
@@ -556,7 +628,7 @@ export function AnalysisView({
       {/* Detailed Diet Chart */}
       <section
         id="diet"
-        className="report-section scroll-mt-20 p-6 print:p-4"
+        className="report-section report-diet-section scroll-mt-20 p-6 print:p-4"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
@@ -630,7 +702,7 @@ export function AnalysisView({
       {/* Detailed Follow-Up & Action Plan */}
       <section
         id="followup"
-        className="report-section scroll-mt-20 p-6 print:p-4"
+        className="report-section report-followup-section scroll-mt-20 p-6 print:p-4"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
@@ -709,7 +781,7 @@ export function AnalysisView({
       {analysis.findings.length > 0 && (
         <section
           id="findings"
-          className="report-section scroll-mt-20 print:shadow-none"
+          className="report-section report-findings-section scroll-mt-20 print:shadow-none"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 p-5 print:px-4 print:py-3">
             <h3 className="text-base font-extrabold text-zinc-950">
@@ -754,7 +826,7 @@ export function AnalysisView({
             </div>
           </div>
 
-          <div className="divide-y divide-zinc-200">
+          <div className="divide-y divide-zinc-200 print:hidden">
             {visibleFindings.length === 0 ? (
               <p className="p-6 text-center text-xs text-zinc-500">
                 No results match this filter. Check the full list and compare
@@ -811,10 +883,91 @@ export function AnalysisView({
                     <p className="text-xs leading-relaxed text-zinc-600">
                       {f.explanation}
                     </p>
+                    {(f.testPurpose?.trim() || f.clinicianQuestion?.trim()) && (
+                      <div className="grid gap-2 pt-1 sm:grid-cols-2">
+                        {f.testPurpose?.trim() && (
+                          <div className="rounded-lg border border-zinc-200/80 bg-zinc-50 px-3 py-2">
+                            <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500">
+                              What this test measures
+                            </p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-zinc-700">
+                              {f.testPurpose}
+                            </p>
+                          </div>
+                        )}
+                        {f.clinicianQuestion?.trim() && (
+                          <div className="rounded-lg border border-emerald-100 bg-emerald-50/50 px-3 py-2">
+                            <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-800">
+                              Ask your clinician
+                            </p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-zinc-700">
+                              {f.clinicianQuestion}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })
             )}
+          </div>
+          <div className="hidden divide-y divide-zinc-200 print:block">
+            {analysis.findings.map((finding, idx) => {
+              const statusLabel =
+                finding.status === 'outside_range'
+                  ? 'Outside range'
+                  : finding.status === 'borderline'
+                    ? 'Borderline'
+                    : finding.status === 'within_range'
+                      ? 'Within range'
+                      : 'Recorded; verify';
+
+              return (
+                <div
+                  key={`${finding.parameter}-${idx}`}
+                  className="lab-finding-row space-y-1.5 px-4 py-3"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-zinc-950">
+                        {finding.parameter}
+                      </p>
+                      <p className="mt-0.5 text-[9px] font-semibold uppercase tracking-wide text-zinc-500">
+                        {statusLabel}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="font-mono text-[10px] font-bold text-zinc-950">
+                        {finding.observedValue} {finding.unit}
+                      </p>
+                      <p className="mt-0.5 text-[9px] text-zinc-500">
+                        Reference: {finding.referenceRange || 'Not stated'}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-[10px] leading-relaxed text-zinc-700">
+                    {finding.explanation}
+                  </p>
+                  {(finding.testPurpose || finding.clinicianQuestion) && (
+                    <div className="grid grid-cols-2 gap-3 pt-1">
+                      {finding.testPurpose && (
+                        <p className="text-[9px] leading-relaxed text-zinc-600">
+                          <strong>Test purpose: </strong>
+                          {finding.testPurpose}
+                        </p>
+                      )}
+                      {finding.clinicianQuestion && (
+                        <p className="text-[9px] leading-relaxed text-zinc-600">
+                          <strong>Discuss with clinician: </strong>
+                          {finding.clinicianQuestion}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
@@ -900,7 +1053,18 @@ export function AnalysisView({
         </form>
       </Card>
 
-      <div className="print-avoid-break rounded-2xl border border-zinc-200 bg-white p-4 text-xs leading-relaxed text-zinc-500 print:rounded-xl print:border-zinc-300 print:p-3">
+      {doctorNotes?.trim() && (
+        <section className="report-section report-clinician-notes-section hidden p-5 print:block">
+          <h3 className="text-sm font-bold text-zinc-950">
+            Clinician Notes
+          </h3>
+          <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-zinc-700">
+            {doctorNotes}
+          </p>
+        </section>
+      )}
+
+      <div className="report-disclaimer print-avoid-break rounded-2xl border border-zinc-200 bg-white p-4 text-xs leading-relaxed text-zinc-500 print:rounded-xl print:border-zinc-300 print:p-3">
         <strong className="text-zinc-950">Medical Disclaimer:</strong>{' '}
         {analysis.disclaimer}
       </div>
